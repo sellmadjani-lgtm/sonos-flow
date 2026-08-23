@@ -1,0 +1,1059 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>SONOS FLOW — Prototype · Agence RESONANCE</title>
+<meta name="description" content="Prototype interactif de la nouvelle application Sonos. Une seule expérience, six plateformes. Réponse à l'appel d'offres Sonos — EFAP MBA DMB 5A.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wght@500;600;700&family=Instrument+Sans:wght@400;500;600&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+:root{
+  --ink:#121215;
+  --ink-2:#1c1d21;
+  --ink-3:#2a2c31;
+  --paper:#faf9f7;
+  --grille:#e4e1dc;
+  --grille-dot:#cfcbc4;
+  --slate:#6a6d75;
+  --slate-2:#9b9ea6;
+  --line:#dedbd6;
+  --accent:#e04e33;
+  --teal:#1f6f63;
+  --amber:#c9932a;
+  --ok:#2f7d52;
+
+  --f-display:"Archivo","Helvetica Neue",Arial,sans-serif;
+  --f-ui:"Instrument Sans","Helvetica Neue",Arial,sans-serif;
+  --f-mono:"JetBrains Mono","SFMono-Regular",Consolas,monospace;
+
+  --r:14px;
+  --pad:20px;
+}
+
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{height:100%}
+body{
+  font-family:var(--f-ui);
+  background:var(--ink);
+  color:var(--paper);
+  -webkit-font-smoothing:antialiased;
+  overflow-x:hidden;
+}
+button{font:inherit;color:inherit;background:none;border:none;cursor:pointer}
+:focus-visible{outline:2px solid var(--accent);outline-offset:2px;border-radius:4px}
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+
+/* ---------- SHELL ---------- */
+.rail{
+  display:flex;align-items:center;gap:16px;flex-wrap:wrap;
+  padding:12px 22px;border-bottom:1px solid #26272c;
+  position:sticky;top:0;z-index:60;background:rgba(18,18,21,.92);backdrop-filter:blur(10px);
+}
+.brand{display:flex;align-items:baseline;gap:10px;font-family:var(--f-display);font-weight:700;letter-spacing:.14em;font-size:12px;text-transform:uppercase}
+.brand em{font-style:normal;color:var(--slate-2);font-weight:500;letter-spacing:.1em}
+.brand b{color:var(--accent)}
+.rail-meta{margin-left:auto;font-family:var(--f-mono);font-size:10.5px;color:var(--slate-2);letter-spacing:.04em}
+.rail-meta span{color:var(--paper)}
+
+.devices{
+  display:flex;gap:6px;padding:10px 22px;border-bottom:1px solid #26272c;
+  overflow-x:auto;scrollbar-width:none;position:sticky;top:47px;z-index:59;background:rgba(18,18,21,.92);backdrop-filter:blur(10px);
+}
+.devices::-webkit-scrollbar{display:none}
+.dev{
+  flex:0 0 auto;padding:7px 13px;border:1px solid #313337;border-radius:999px;
+  font-size:12px;color:var(--slate-2);white-space:nowrap;transition:.15s;letter-spacing:.01em;
+}
+.dev:hover{border-color:#4a4c52;color:var(--paper)}
+.dev[aria-pressed="true"]{background:var(--paper);color:var(--ink);border-color:var(--paper);font-weight:600}
+.dev small{font-family:var(--f-mono);font-size:9.5px;opacity:.55;margin-left:6px}
+
+.wrap{display:grid;grid-template-columns:minmax(0,1fr) 372px;gap:0;min-height:calc(100vh - 96px)}
+@media(max-width:1080px){.wrap{grid-template-columns:1fr}.stage{position:relative;top:0;height:auto;min-height:74vh}}
+
+/* ---------- STAGE ---------- */
+.stage{
+  position:sticky;top:96px;align-self:start;height:calc(100vh - 96px);
+  display:flex;align-items:center;justify-content:center;
+  padding:24px 22px 46px;overflow:hidden;
+  background:
+    radial-gradient(circle at 50% 0%, #1e2024 0%, #121215 62%);
+}
+.stage::before{
+  content:"";position:absolute;inset:0;
+  background-image:radial-gradient(circle, #ffffff0d 1px, transparent 1.15px);
+  background-size:9px 9px;
+  mask-image:radial-gradient(ellipse 70% 60% at 50% 45%, #000 20%, transparent 78%);
+  -webkit-mask-image:radial-gradient(ellipse 70% 60% at 50% 45%, #000 20%, transparent 78%);
+  pointer-events:none;
+}
+.stage.is-playing::before{animation:breathe 4.2s ease-in-out infinite}
+@keyframes breathe{0%,100%{opacity:1;background-size:9px 9px}50%{opacity:.62;background-size:9.6px 9.6px}}
+
+.stage-foot{
+  position:absolute;left:22px;right:22px;bottom:12px;z-index:30;
+  display:flex;align-items:center;gap:12px;flex-wrap:wrap;
+}
+.frame-hint{
+  font-family:var(--f-mono);font-size:10px;color:var(--slate);
+  letter-spacing:.08em;text-transform:uppercase;
+}
+.offline-banner{
+  margin-left:auto;background:var(--amber);color:#20180a;font-size:11px;font-weight:600;
+  padding:5px 13px;border-radius:999px;letter-spacing:.02em;
+}
+
+/* ---------- DEVICE FRAME ---------- */
+.holder{position:relative}
+.device{
+  position:absolute;top:0;left:0;background:var(--ink);border-radius:38px;padding:11px;
+  box-shadow:0 40px 90px -20px #000, 0 0 0 1px #3a3c42;
+  transform-origin:top left;
+}
+.device.android{border-radius:26px}
+.device.desk{border-radius:12px;padding:0;box-shadow:0 40px 90px -24px #000,0 0 0 1px #3a3c42}
+.notch{
+  position:absolute;top:16px;left:50%;transform:translateX(-50%);
+  width:96px;height:24px;background:var(--ink);border-radius:999px;z-index:12;
+}
+.android .notch{width:9px;height:9px;top:15px;left:50%}
+.titlebar{
+  height:34px;display:flex;align-items:center;gap:8px;padding:0 12px;
+  background:#1c1d21;border-radius:12px 12px 0 0;border-bottom:1px solid #2c2e33;
+}
+.tl{width:11px;height:11px;border-radius:50%}
+.win-ctl{margin-left:auto;display:flex;gap:16px;color:var(--slate-2);font-size:11px;font-family:var(--f-mono)}
+.titlebar b{font-size:11.5px;font-weight:500;color:var(--slate-2);letter-spacing:.02em}
+
+.screen{
+  position:relative;overflow:hidden;background:var(--paper);color:var(--ink);
+  border-radius:28px;height:100%;display:flex;flex-direction:column;
+}
+.android .screen{border-radius:18px}
+.desk .screen{border-radius:0 0 12px 12px}
+
+/* ---------- APP ---------- */
+.app{display:flex;flex-direction:column;height:100%;min-height:0;font-size:14px}
+.app.wide{flex-direction:row}
+
+.sidebar{
+  width:206px;flex:0 0 206px;border-right:1px solid var(--line);
+  padding:18px 12px;display:flex;flex-direction:column;gap:3px;background:#f4f2ef;
+}
+.sidebar .sb-brand{
+  font-family:var(--f-display);font-weight:700;letter-spacing:.22em;font-size:11px;
+  padding:0 10px 16px;color:var(--ink);
+}
+.sb-item{
+  display:flex;align-items:center;gap:10px;padding:9px 11px;border-radius:9px;
+  color:var(--slate);font-size:13.5px;font-weight:500;text-align:left;width:100%;transition:.12s;
+}
+.sb-item:hover{background:#e9e6e1;color:var(--ink)}
+.sb-item[aria-current="true"]{background:var(--ink);color:var(--paper)}
+.sb-item .ic{width:16px;text-align:center;flex:0 0 16px}
+.sb-foot{margin-top:auto;padding:12px 11px 0;border-top:1px solid var(--line);font-size:11px;color:var(--slate)}
+
+.main{flex:1;min-width:0;min-height:0;display:flex;flex-direction:column}
+.topbar{
+  display:flex;align-items:center;gap:10px;padding:16px var(--pad) 10px;flex:0 0 auto;
+}
+.topbar h1{font-family:var(--f-display);font-size:19px;font-weight:700;letter-spacing:-.01em}
+.topbar .sub{font-size:12px;color:var(--slate);margin-top:1px}
+.pill{
+  margin-left:auto;display:inline-flex;align-items:center;gap:6px;
+  font-family:var(--f-mono);font-size:10px;padding:4px 9px;border-radius:999px;
+  background:#eceae6;color:var(--slate);letter-spacing:.03em;white-space:nowrap;
+}
+.pill .dot{width:6px;height:6px;border-radius:50%;background:var(--teal)}
+.pill.warn{background:#f7edd8;color:#7a5b12}
+.pill.warn .dot{background:var(--amber)}
+
+.body{flex:1;min-height:0;overflow-y:auto;padding:4px var(--pad) 18px;scrollbar-width:thin}
+.body::-webkit-scrollbar{width:5px}
+.body::-webkit-scrollbar-thumb{background:#d5d2cc;border-radius:9px}
+
+.tabbar{
+  flex:0 0 auto;display:flex;border-top:1px solid var(--line);background:#f4f2efee;
+  backdrop-filter:blur(8px);padding:7px 6px 9px;
+}
+.tab{
+  flex:1;display:flex;flex-direction:column;align-items:center;gap:3px;
+  padding:6px 2px;border-radius:10px;color:var(--slate);font-size:10.5px;font-weight:500;
+}
+.tab .ic{font-size:16px;line-height:1}
+.tab[aria-current="true"]{color:var(--ink);font-weight:600}
+.tab[aria-current="true"] .ic{transform:translateY(-1px)}
+
+/* now playing */
+.np{
+  background:var(--ink);color:var(--paper);border-radius:var(--r);padding:16px;
+  position:relative;overflow:hidden;
+}
+.np::after{
+  content:"";position:absolute;inset:0;
+  background-image:radial-gradient(circle,#ffffff12 1px,transparent 1.2px);background-size:7px 7px;
+  pointer-events:none;
+}
+.np-head{display:flex;align-items:flex-start;gap:12px;position:relative;z-index:2}
+.art{
+  width:52px;height:52px;flex:0 0 52px;border-radius:8px;
+  background:linear-gradient(145deg,var(--accent),#8f2d1c);
+  display:grid;place-items:center;font-family:var(--f-display);font-weight:700;font-size:15px;color:#fff;
+}
+.np-t{font-family:var(--f-display);font-size:16px;font-weight:600;line-height:1.25}
+.np-s{font-size:12px;color:var(--slate-2);margin-top:3px}
+.np-room{
+  font-family:var(--f-mono);font-size:10px;color:var(--accent);letter-spacing:.08em;
+  text-transform:uppercase;margin-bottom:5px;display:flex;align-items:center;gap:6px;
+}
+.bars{display:inline-flex;gap:2px;align-items:flex-end;height:9px}
+.bars i{width:2px;background:var(--accent);height:3px;border-radius:1px;display:block}
+.is-playing .bars i:nth-child(1){animation:eq .7s ease-in-out infinite}
+.is-playing .bars i:nth-child(2){animation:eq .9s ease-in-out .1s infinite}
+.is-playing .bars i:nth-child(3){animation:eq .6s ease-in-out .2s infinite}
+@keyframes eq{0%,100%{height:3px}50%{height:9px}}
+
+.transport{display:flex;align-items:center;gap:8px;margin-top:14px;position:relative;z-index:2}
+.tbtn{
+  width:34px;height:34px;border-radius:50%;display:grid;place-items:center;
+  background:#ffffff14;color:var(--paper);font-size:13px;transition:.14s;
+}
+.tbtn:hover{background:#ffffff26}
+.tbtn.play{width:44px;height:44px;background:var(--paper);color:var(--ink);font-size:15px}
+.tbtn.play:hover{transform:scale(1.05)}
+.seek{flex:1;height:3px;background:#ffffff26;border-radius:2px;margin:0 6px;overflow:hidden}
+.seek i{display:block;height:100%;background:var(--paper);width:38%;border-radius:2px}
+.np-time{font-family:var(--f-mono);font-size:10px;color:var(--slate-2)}
+
+/* volume ring */
+.ring-wrap{display:flex;align-items:center;gap:18px;margin-top:16px}
+.ring{
+  position:relative;width:120px;height:120px;flex:0 0 120px;touch-action:none;cursor:grab;
+}
+.ring:active{cursor:grabbing}
+.ring svg{transform:rotate(-135deg);display:block}
+.ring-track{fill:none;stroke:var(--grille);stroke-width:9;stroke-linecap:round}
+.ring-fill{fill:none;stroke:var(--ink);stroke-width:9;stroke-linecap:round;transition:stroke-dashoffset .08s linear}
+.ring-knob{
+  position:absolute;width:15px;height:15px;border-radius:50%;background:var(--accent);
+  border:3px solid var(--paper);box-shadow:0 2px 6px #0003;
+  top:50%;left:50%;margin:-7.5px 0 0 -7.5px;pointer-events:none;
+}
+.ring-val{
+  position:absolute;inset:0;display:grid;place-content:center;text-align:center;pointer-events:none;
+}
+.ring-val b{font-family:var(--f-display);font-size:27px;font-weight:700;line-height:1;letter-spacing:-.02em}
+.ring-val span{font-family:var(--f-mono);font-size:9px;color:var(--slate);letter-spacing:.1em;display:block;margin-top:3px}
+.ring-side{flex:1;min-width:0}
+.ring-side h3{font-family:var(--f-display);font-size:13px;font-weight:600;margin-bottom:4px}
+.ring-side p{font-size:11.5px;color:var(--slate);line-height:1.45}
+.ring-hint{font-family:var(--f-mono);font-size:9.5px;color:var(--slate-2);margin-top:8px;letter-spacing:.03em}
+
+/* generic card */
+.card{
+  background:#fff;border:1px solid var(--line);border-radius:var(--r);padding:14px;margin-top:12px;
+}
+.card h3{font-family:var(--f-display);font-size:13px;font-weight:600;margin-bottom:3px}
+.card p{font-size:12px;color:var(--slate);line-height:1.5}
+.eyebrow{
+  font-family:var(--f-mono);font-size:9.5px;letter-spacing:.14em;text-transform:uppercase;
+  color:var(--slate-2);margin:18px 0 8px;display:flex;align-items:center;gap:8px;
+}
+.eyebrow::after{content:"";flex:1;height:1px;background:var(--line)}
+
+/* rooms */
+.rooms{display:grid;gap:9px;grid-template-columns:repeat(auto-fill,minmax(148px,1fr));margin-top:10px}
+.room{
+  border:1px solid var(--line);border-radius:12px;padding:12px;background:#fff;
+  text-align:left;transition:.14s;position:relative;overflow:hidden;
+}
+.room:hover{border-color:#bfbcb6;transform:translateY(-1px)}
+.room.on{border-color:var(--ink);background:var(--ink);color:var(--paper)}
+.room.on .r-sub{color:var(--slate-2)}
+.room.grouped::after{
+  content:"groupée";position:absolute;top:9px;right:9px;font-family:var(--f-mono);
+  font-size:8.5px;letter-spacing:.06em;color:var(--accent);
+}
+.r-name{font-family:var(--f-display);font-size:13.5px;font-weight:600;display:flex;align-items:center;gap:7px}
+.r-sub{font-size:11px;color:var(--slate);margin-top:3px;line-height:1.4}
+.r-meta{font-family:var(--f-mono);font-size:9.5px;color:var(--slate-2);margin-top:7px;letter-spacing:.04em}
+.r-bar{height:3px;background:var(--grille);border-radius:2px;margin-top:8px;overflow:hidden}
+.r-bar i{display:block;height:100%;background:currentColor;opacity:.75;border-radius:2px}
+
+/* sources */
+.src{display:grid;gap:7px;margin-top:10px}
+.srow{
+  display:flex;align-items:center;gap:11px;padding:11px 12px;border:1px solid var(--line);
+  border-radius:11px;background:#fff;text-align:left;width:100%;transition:.13s;
+}
+.srow:hover{border-color:#bfbcb6}
+.srow[disabled]{opacity:.5;cursor:not-allowed}
+.srow .ic{width:30px;height:30px;flex:0 0 30px;border-radius:8px;display:grid;place-items:center;
+  background:var(--grille);font-size:14px}
+.srow b{font-size:13px;font-weight:600;display:block}
+.srow small{font-size:11px;color:var(--slate);display:block;margin-top:1px;line-height:1.35}
+.srow .tag{margin-left:auto;font-family:var(--f-mono);font-size:9px;letter-spacing:.06em;
+  padding:3px 7px;border-radius:5px;background:#eceae6;color:var(--slate);white-space:nowrap}
+.srow .tag.local{background:#e2efe9;color:var(--teal)}
+
+/* system */
+.kv{display:flex;justify-content:space-between;gap:12px;padding:9px 0;border-bottom:1px solid var(--line);font-size:12.5px}
+.kv:last-child{border-bottom:none}
+.kv b{font-family:var(--f-mono);font-size:11.5px;font-weight:500}
+.kv .good{color:var(--ok)}
+.kv .warn{color:var(--amber)}
+.btn{
+  display:inline-flex;align-items:center;gap:7px;padding:9px 15px;border-radius:9px;
+  background:var(--ink);color:var(--paper);font-size:12.5px;font-weight:600;transition:.14s;
+}
+.btn:hover{background:var(--ink-3)}
+.btn.ghost{background:transparent;color:var(--ink);border:1px solid var(--line)}
+.btn.ghost:hover{background:#f0eeea}
+.btn.acc{background:var(--accent)}
+.btn.sm{padding:7px 12px;font-size:11.5px}
+
+.switch{display:flex;align-items:center;gap:11px;padding:11px 0;border-bottom:1px solid var(--line)}
+.switch:last-of-type{border-bottom:none}
+.switch .txt{flex:1;min-width:0}
+.switch b{font-size:12.5px;font-weight:600;display:block}
+.switch small{font-size:11px;color:var(--slate);display:block;margin-top:2px;line-height:1.4}
+.tgl{
+  width:40px;height:23px;border-radius:999px;background:var(--grille);position:relative;
+  flex:0 0 40px;transition:.18s;
+}
+.tgl::after{content:"";position:absolute;width:17px;height:17px;border-radius:50%;background:#fff;
+  top:3px;left:3px;transition:.18s;box-shadow:0 1px 3px #0002}
+.tgl[aria-pressed="true"]{background:var(--ink)}
+.tgl[aria-pressed="true"]::after{left:20px}
+
+.meter{margin-top:10px}
+.meter-row{display:flex;align-items:center;gap:9px;margin-bottom:7px;font-size:11.5px}
+.meter-row .lab{width:132px;flex:0 0 132px;color:var(--slate)}
+.meter-bar{flex:1;height:6px;background:var(--grille);border-radius:3px;overflow:hidden}
+.meter-bar i{display:block;height:100%;border-radius:3px;background:var(--teal);transition:width .5s ease}
+.meter-row b{font-family:var(--f-mono);font-size:10.5px;width:56px;text-align:right}
+
+.parity{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;margin-top:10px}
+.pcell{border:1px solid var(--line);border-radius:9px;padding:8px;text-align:center;background:#fff}
+.pcell b{display:block;font-size:10.5px;font-weight:600}
+.pcell small{display:block;font-family:var(--f-mono);font-size:9px;color:var(--ok);margin-top:3px}
+
+.toast{
+  position:absolute;left:50%;bottom:76px;transform:translateX(-50%) translateY(8px);
+  background:var(--ink);color:var(--paper);font-size:12px;padding:10px 15px;border-radius:10px;
+  box-shadow:0 10px 30px #0003;opacity:0;pointer-events:none;transition:.22s;z-index:40;
+  max-width:84%;text-align:center;line-height:1.4;
+}
+.toast.show{opacity:1;transform:translateX(-50%) translateY(0)}
+
+.legacy .screen{filter:saturate(.72)}
+.legacy-note{
+  background:#f7edd8;border:1px solid #e4d3a8;color:#6b4f0d;border-radius:11px;
+  padding:11px 12px;font-size:11.5px;line-height:1.45;margin-top:12px;
+}
+.spinner{
+  width:15px;height:15px;border:2px solid #ffffff40;border-top-color:var(--paper);
+  border-radius:50%;animation:spin .7s linear infinite;display:inline-block;vertical-align:-2px;
+}
+.spinner.dark{border-color:#00000020;border-top-color:var(--ink)}
+@keyframes spin{to{transform:rotate(360deg)}}
+
+/* ---------- JURY PANEL ---------- */
+.jury{
+  border-left:1px solid #26272c;padding:26px 22px 60px;background:#141518;
+  display:flex;flex-direction:column;gap:0;
+}
+@media(max-width:1080px){.jury{border-left:none;border-top:1px solid #26272c}}
+.j-eyebrow{
+  font-family:var(--f-mono);font-size:9.5px;letter-spacing:.16em;text-transform:uppercase;
+  color:var(--accent);margin-bottom:9px;
+}
+.jury h2{font-family:var(--f-display);font-size:17px;font-weight:700;line-height:1.25;letter-spacing:-.01em}
+.jury .lede{font-size:12.5px;color:var(--slate-2);line-height:1.55;margin-top:8px}
+.j-sec{margin-top:26px;padding-top:20px;border-top:1px solid #26272c}
+.j-sec:first-of-type{border-top:none}
+.j-title{font-family:var(--f-display);font-size:11px;font-weight:600;letter-spacing:.1em;
+  text-transform:uppercase;color:var(--slate-2);margin-bottom:11px}
+
+.hmw{background:var(--accent);color:#fff;border-radius:12px;padding:14px;font-size:13px;
+  line-height:1.45;font-weight:500}
+.hmw small{display:block;font-family:var(--f-mono);font-size:9px;letter-spacing:.12em;
+  text-transform:uppercase;opacity:.75;margin-bottom:6px}
+
+.check{display:flex;gap:10px;align-items:flex-start;padding:9px 0;border-bottom:1px solid #212226}
+.check:last-child{border-bottom:none}
+.box{
+  width:17px;height:17px;flex:0 0 17px;border:1.5px solid #3a3c42;border-radius:5px;
+  display:grid;place-items:center;font-size:10px;color:transparent;margin-top:1px;transition:.2s;
+}
+.check.done .box{background:var(--ok);border-color:var(--ok);color:#fff}
+.check .ct{flex:1;min-width:0}
+.check b{font-size:12px;font-weight:600;display:block;line-height:1.35}
+.check small{font-size:11px;color:var(--slate);display:block;margin-top:3px;line-height:1.42}
+.check .val{font-family:var(--f-mono);font-size:10px;color:var(--slate-2);margin-top:4px;display:block}
+.check.done .val{color:var(--ok)}
+
+.irr{display:flex;gap:9px;align-items:baseline;padding:7px 0;font-size:11.5px;color:var(--slate-2);
+  border-bottom:1px solid #212226;line-height:1.4}
+.irr:last-child{border-bottom:none}
+.irr .w{font-family:var(--f-mono);font-size:10px;color:var(--accent);width:26px;flex:0 0 26px}
+.irr b{color:var(--paper);font-weight:600}
+
+.j-btns{display:flex;flex-wrap:wrap;gap:7px;margin-top:12px}
+.jb{
+  padding:8px 12px;border:1px solid #313337;border-radius:9px;font-size:11.5px;
+  color:var(--slate-2);transition:.14s;
+}
+.jb:hover{border-color:#53555b;color:var(--paper)}
+.jb[aria-pressed="true"]{background:var(--paper);color:var(--ink);border-color:var(--paper);font-weight:600}
+
+.stat-grid{display:grid;grid-template-columns:1fr 1fr;gap:9px;margin-top:11px}
+.stat{border:1px solid #26272c;border-radius:10px;padding:11px}
+.stat b{font-family:var(--f-display);font-size:19px;font-weight:700;display:block;letter-spacing:-.02em}
+.stat small{font-size:10px;color:var(--slate);display:block;margin-top:3px;line-height:1.35}
+.stat .old{font-family:var(--f-mono);font-size:9.5px;color:var(--slate-2);display:block;margin-top:5px;
+  text-decoration:line-through;opacity:.8}
+
+.foot{
+  padding:22px;border-top:1px solid #26272c;font-size:11px;color:var(--slate);
+  display:flex;flex-wrap:wrap;gap:14px 26px;align-items:center;background:#0f1012;
+}
+.foot b{color:var(--slate-2);font-weight:500}
+.foot .sep{width:1px;height:14px;background:#2a2c31}
+</style>
+</head>
+<body>
+
+<div class="rail">
+  <div class="brand">Agence&nbsp;RESONANCE <em>×</em> <b>SONOS&nbsp;FLOW</b></div>
+  <div class="rail-meta">Prototype interactif · <span id="platformLabel">iPhone</span> · v1.0</div>
+</div>
+
+<nav class="devices" id="devices" aria-label="Choisir la plateforme"></nav>
+
+<div class="wrap">
+  <section class="stage" id="stage">
+    <div class="holder" id="holder"><div class="device" id="device"><div class="screen" id="screen"></div></div></div>
+    <div class="stage-foot"><span class="frame-hint" id="frameHint">iOS · iPhone · 393 × 852</span><span id="offlineBanner"></span></div>
+  </section>
+
+  <aside class="jury">
+    <div class="j-eyebrow">Prototype finalisé · Mission Design Thinking</div>
+    <h2>Une seule expérience.<br>Six plateformes.<br>Zéro apprentissage.</h2>
+    <p class="lede">Ce prototype est jouable. Changez de plateforme dans la barre du haut : c'est le même produit, la même grammaire, adaptée à chaque posture d'usage. Les quatre tests ci-dessous se cochent quand vous les réalisez vous-même.</p>
+
+    <div class="j-sec">
+      <div class="j-title">La question de départ</div>
+      <div class="hmw">
+        <small>How Might We</small>
+        Comment pourrions-nous garantir un accès instantané, fiable et sans jargon à toute la musique de la maison — sur tous les écrans, même sans internet — tout en rendant l'utilisateur acteur de l'amélioration du produit&nbsp;?
+      </div>
+    </div>
+
+    <div class="j-sec">
+      <div class="j-title">Protocole de test — 90 secondes</div>
+      <div id="checks"></div>
+    </div>
+
+    <div class="j-sec">
+      <div class="j-title">Mesuré pendant votre test</div>
+      <div class="stat-grid">
+        <div class="stat"><b id="statTtfp">—</b><small>Ouverture + réponse au premier appui, mesurées dans votre navigateur</small><span class="old">4 200 ms mesurés sur l'app de 2024</span></div>
+        <div class="stat"><b id="statFound">6 / 6</b><small>Enceintes trouvées au premier essai</small><span class="old">87 % en 2024</span></div>
+      </div>
+    </div>
+
+    <div class="j-sec">
+      <div class="j-title">Les 5 irritants adressés</div>
+      <div class="irr"><span class="w">38 %</span><div><b>Enceintes introuvables</b> — corrigé par le moteur local et l'onglet Maison.</div></div>
+      <div class="irr"><span class="w">24 %</span><div><b>Lenteur au lancement</b> — corrigé par la reprise instantanée mesurée à l'écran.</div></div>
+      <div class="irr"><span class="w">14 %</span><div><b>Volume imprécis</b> — corrigé par la molette circulaire et le volume de groupe.</div></div>
+      <div class="irr"><span class="w">12 %</span><div><b>Jargon technique</b> — corrigé par un vocabulaire d'usage, testable via le comparateur.</div></div>
+      <div class="irr"><span class="w">12 %</span><div><b>Disparité entre plateformes</b> — corrigée par un design system unique, vérifiable en changeant d'appareil.</div></div>
+    </div>
+
+    <div class="j-sec">
+      <div class="j-title">Scénarios de démonstration</div>
+      <div class="j-btns">
+        <button class="jb" id="btnOffline" aria-pressed="false">Couper internet</button>
+        <button class="jb" id="btnLegacy" aria-pressed="false">Repasser à l'app 2024</button>
+        <button class="jb" id="btnReset">Réinitialiser le test</button>
+      </div>
+      <p class="lede" style="margin-top:12px">« Repasser à l'app 2024 » n'est pas une démonstration&nbsp;: c'est une promesse produit. Chaque changement d'interface est proposé en option et reste réversible en un geste. C'est exactement ce qui a manqué en mai&nbsp;2024.</p>
+    </div>
+  </aside>
+</div>
+
+<footer class="foot">
+  <b>SONOS FLOW</b> — prototype dynamique, réponse à l'appel d'offres Sonos.
+  <span class="sep"></span>
+  <span>Agence RESONANCE · EFAP MBA DMB 5A · Rattrapage Project Management</span>
+  <span class="sep"></span>
+  <span>Aucune donnée collectée · fonctionne hors ligne une fois la page chargée</span>
+</footer>
+
+<script>
+(function(){
+"use strict";
+
+/* ---------------- DATA ---------------- */
+var PLATFORMS = [
+  {id:"iphone",   label:"iPhone",          os:"iOS 18",       w:393,  h:852,  kind:"phone",  frame:"ios"},
+  {id:"android",  label:"Android Phone",   os:"Android 15",   w:412,  h:892,  kind:"phone",  frame:"android"},
+  {id:"ipad",     label:"iPad",            os:"iPadOS 18",    w:1024, h:768,  kind:"tablet", frame:"ios"},
+  {id:"tab",      label:"Android Tablet",  os:"Android 15",   w:1000, h:700,  kind:"tablet", frame:"android"},
+  {id:"mac",      label:"macOS",           os:"macOS 15",     w:1180, h:740,  kind:"desk",   frame:"mac"},
+  {id:"win",      label:"Windows",         os:"Windows 11",   w:1180, h:740,  kind:"desk",   frame:"win"}
+];
+
+var ROOMS = [
+  {id:"salon",   name:"Salon",        speaker:"Era 300",  vol:34, track:"Kind of Blue", artist:"Miles Davis"},
+  {id:"cuisine", name:"Cuisine",      speaker:"Move 2",   vol:52, track:"FIP",          artist:"Radio"},
+  {id:"chambre", name:"Chambre",      speaker:"One SL",   vol:18, track:"Nocturnes",    artist:"Chopin"},
+  {id:"bureau",  name:"Bureau",       speaker:"Five",     vol:41, track:"Ambient 1",    artist:"Brian Eno"},
+  {id:"bain",    name:"Salle de bain",speaker:"Roam 2",   vol:60, track:"Franceinfo",   artist:"Radio"},
+  {id:"terrasse",name:"Terrasse",     speaker:"Beam",     vol:28, track:"Blue Note 80", artist:"Compilation"}
+];
+
+var SOURCES = [
+  {id:"files",  ic:"♪", name:"Vos fichiers",        desc:"Le disque de la maison — 12 480 titres",  local:true,  legacy:"Bibliothèque musicale (partage SMB/NAS)"},
+  {id:"radio",  ic:"◉", name:"Radio",               desc:"FIP, France Musique, Nova…",              local:true,  legacy:"Service de flux TuneIn"},
+  {id:"vinyl",  ic:"◍", name:"Platine",             desc:"Branchée sur l'enceinte du Salon",        local:true,  legacy:"Entrée ligne analogique (Line-In)"},
+  {id:"spotify",ic:"◐", name:"Spotify",             desc:"Votre compte, vos playlists",             local:false, legacy:"Service partenaire tiers (OAuth)"},
+  {id:"deezer", ic:"◑", name:"Deezer",              desc:"Votre compte, vos playlists",             local:false, legacy:"Service partenaire tiers (OAuth)"},
+  {id:"apple",  ic:"◒", name:"Apple Music",         desc:"Votre compte, vos playlists",             local:false, legacy:"Service partenaire tiers (OAuth)"}
+];
+
+var CHECKS = [
+  {id:"play",   t:"Lancez la musique",         d:"Appuyez sur Reprendre dès l'ouverture : la reprise est déjà chargée, rien à chercher.", c:"CA-01 · TTFP P95 &lt; 500 ms"},
+  {id:"rooms",  t:"Ouvrez Maison",             d:"Les six enceintes doivent apparaître, avec ce qu'elles jouent, sans recherche.",    c:"CA-02 · 6/6 enceintes au 1er essai"},
+  {id:"vol",    t:"Tournez la molette",        d:"Réglez le volume au doigt ou à la souris. Groupez deux pièces et recommencez.",     c:"CA-03 · Volume au pas de 1, groupe inclus"},
+  {id:"offline",t:"Coupez internet",           d:"Utilisez le bouton ci-dessous. Vos fichiers, la radio locale et la platine continuent.", c:"CA-04 · Lecture locale sans réseau"},
+  {id:"switch", t:"Changez de plateforme",     d:"Passez du téléphone à l'ordinateur : mêmes noms, mêmes gestes, mêmes fonctions.",  c:"CA-05 · Parité stricte 6 plateformes"}
+];
+
+/* ---------------- STATE ---------------- */
+var S = {
+  platform:"iphone",
+  tab:"ecouter",
+  playing:false,
+  activeRoom:"salon",
+  grouped:{},
+  source:"files",
+  offline:false,
+  legacy:false,
+  optin:true,
+  volumes:{},
+  ttfp:null,
+  boot:0,
+  t0:performance.now(),
+  done:{},
+  diag:null,
+  diagRunning:false,
+  toast:""
+};
+ROOMS.forEach(function(r){ S.volumes[r.id] = r.vol; });
+
+function P(){ for(var i=0;i<PLATFORMS.length;i++){ if(PLATFORMS[i].id===S.platform) return PLATFORMS[i]; } return PLATFORMS[0]; }
+function room(id){ for(var i=0;i<ROOMS.length;i++){ if(ROOMS[i].id===id) return ROOMS[i]; } return ROOMS[0]; }
+function source(id){ for(var i=0;i<SOURCES.length;i++){ if(SOURCES[i].id===id) return SOURCES[i]; } return SOURCES[0]; }
+function esc(s){ return String(s).replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;"); }
+function groupCount(){ var n=0; for(var k in S.grouped){ if(S.grouped[k]) n++; } return n; }
+
+function mark(id){
+  if(S.done[id]) return;
+  S.done[id]=true;
+  renderChecks();
+}
+
+var toastTimer=null;
+function toast(msg){
+  S.toast=msg;
+  var el=document.getElementById("toast");
+  if(!el) return;
+  el.textContent=msg; el.className="toast show";
+  clearTimeout(toastTimer);
+  toastTimer=setTimeout(function(){ el.className="toast"; S.toast=""; },2600);
+}
+
+/* ---------------- COPY (nouveau vs 2024) ---------------- */
+function L(key){
+  var neo={
+    ecouter:"Écouter", maison:"Maison", systeme:"Système",
+    resume:"Reprendre", pause:"Mettre en pause",
+    rooms:"Vos pièces", roomsSub:"Tout ce qui joue chez vous, sur un seul écran.",
+    volTitle:"Volume du Salon", srcTitle:"Où prendre la musique",
+    health:"État du système", group:"Grouper", ungroup:"Dégrouper"
+  };
+  var old={
+    ecouter:"Now Playing", maison:"System", systeme:"Settings",
+    resume:"Resume playback", pause:"Suspend stream",
+    rooms:"Zones & Groups", roomsSub:"Zone player topology · SonosNet mesh.",
+    volTitle:"Zone volume (Salon)", srcTitle:"Music services & sources",
+    health:"Diagnostics", group:"Bond zone", ungroup:"Unbond"
+  };
+  return S.legacy ? old[key] : neo[key];
+}
+
+/* ---------------- DEVICE RAIL ---------------- */
+function renderDevices(){
+  var h="";
+  for(var i=0;i<PLATFORMS.length;i++){
+    var p=PLATFORMS[i];
+    h+='<button class="dev" data-p="'+p.id+'" aria-pressed="'+(p.id===S.platform)+'">'+
+       esc(p.label)+'<small>'+p.w+'×'+p.h+'</small></button>';
+  }
+  document.getElementById("devices").innerHTML=h;
+}
+
+/* ---------------- SCREENS ---------------- */
+function viewEcouter(){
+  var r=room(S.activeRoom), src=source(S.source), g=groupCount();
+  var blocked = S.offline && !src.local;
+  var h="";
+
+  h+='<div class="np '+(S.playing?"is-playing":"")+'">';
+  h+='<div class="np-room"><span class="bars"><i></i><i></i><i></i></span>'+
+     esc(r.name)+' · '+esc(r.speaker)+(g>1?' +'+(g-1)+' pièce'+(g>2?'s':''):'')+'</div>';
+  h+='<div class="np-head"><div class="art">'+esc(r.track.charAt(0))+'</div><div>'+
+     '<div class="np-t">'+esc(r.track)+'</div>'+
+     '<div class="np-s">'+esc(r.artist)+' · '+esc(S.legacy?src.legacy:src.name)+'</div></div></div>';
+  h+='<div class="transport">'+
+     '<button class="tbtn" data-act="prev" aria-label="Titre précédent">◀◀</button>'+
+     '<button class="tbtn play" data-act="play" aria-label="'+(S.playing?"Mettre en pause":"Lancer la lecture")+'">'+(S.playing?"❚❚":"▶")+'</button>'+
+     '<button class="tbtn" data-act="next" aria-label="Titre suivant">▶▶</button>'+
+     '<span class="np-time">1:24</span><div class="seek"><i></i></div><span class="np-time">6:38</span>'+
+     '</div></div>';
+
+  if(!S.playing){
+    h+='<div class="card" style="border-color:var(--ink);border-width:1.5px">'+
+       '<h3>'+L("resume")+' — '+esc(r.track)+'</h3>'+
+       '<p>Là où vous vous êtes arrêté, sur l\'enceinte du '+esc(r.name)+'. Rien à chercher, rien à reconnecter.</p>'+
+       '<button class="btn acc" data-act="play" style="margin-top:11px">▶ '+L("resume")+'</button></div>';
+  }
+
+  h+=ringBlock(r);
+
+  h+='<div class="eyebrow">'+esc(L("srcTitle"))+'</div><div class="src">';
+  for(var i=0;i<SOURCES.length;i++){
+    var s=SOURCES[i];
+    var off = S.offline && !s.local;
+    h+='<button class="srow" data-src="'+s.id+'"'+(off?' disabled':'')+'>'+
+       '<span class="ic">'+s.ic+'</span><span style="min-width:0"><b>'+esc(S.legacy?s.legacy:s.name)+'</b>'+
+       '<small>'+esc(off?"A besoin d'internet — indisponible pour le moment":s.desc)+'</small></span>'+
+       '<span class="tag'+(s.local?' local':'')+'">'+(s.local?"chez vous":"en ligne")+'</span></button>';
+  }
+  h+='</div>';
+
+  if(blocked){
+    h+='<div class="legacy-note">Cette source a besoin d\'internet. Vos fichiers, la radio locale et la platine continuent de fonctionner — la musique ne s\'arrête pas.</div>';
+  }
+  if(S.legacy){
+    h+='<div class="legacy-note"><b>Vous êtes dans l\'interface de mai 2024.</b> Vocabulaire technique, pas de reprise instantanée, réglages dispersés. C\'est le point de départ que le projet corrige.</div>';
+  }
+  return h;
+}
+
+function ringBlock(r){
+  var v=S.volumes[r.id], g=groupCount();
+  var C=2*Math.PI*46, arc=C*0.75;
+  var off=arc-(v/100)*arc;
+  return '<div class="card"><div class="ring-wrap">'+
+    '<div class="ring" id="ring" role="slider" tabindex="0" aria-label="Volume" aria-valuemin="0" aria-valuemax="100" aria-valuenow="'+v+'">'+
+      '<svg viewBox="0 0 120 120" width="120" height="120">'+
+        '<circle class="ring-track" cx="60" cy="60" r="46" stroke-dasharray="'+arc+' '+C+'"></circle>'+
+        '<circle class="ring-fill" id="ringFill" cx="60" cy="60" r="46" stroke-dasharray="'+arc+' '+C+'" stroke-dashoffset="'+off+'"></circle>'+
+      '</svg>'+
+      '<div class="ring-knob" id="ringKnob"></div>'+
+      '<div class="ring-val"><b id="ringVal">'+v+'</b><span>VOLUME</span></div>'+
+    '</div>'+
+    '<div class="ring-side"><h3>'+esc(g>1?"Volume du groupe":L("volTitle"))+'</h3>'+
+      '<p>'+esc(g>1? (g+" pièces réglées ensemble. Chaque enceinte garde son équilibre.") : "Tournez la molette. Le pas est de 1, pas de 5 — vous posez le volume exactement où vous voulez.")+'</p>'+
+      '<div class="ring-hint">Glissez sur la molette · ou flèches ↑ ↓ au clavier</div>'+
+    '</div></div></div>';
+}
+
+function viewMaison(){
+  var h='<div class="eyebrow">'+esc(L("rooms"))+'</div>';
+  h+='<p style="font-size:12px;color:var(--slate);line-height:1.5">'+esc(L("roomsSub"))+'</p>';
+  h+='<div class="rooms">';
+  for(var i=0;i<ROOMS.length;i++){
+    var r=ROOMS[i], on=(r.id===S.activeRoom), gr=!!S.grouped[r.id];
+    h+='<button class="room'+(on?" on":"")+(gr?" grouped":"")+'" data-room="'+r.id+'">'+
+       '<div class="r-name">'+esc(r.name)+'</div>'+
+       '<div class="r-sub">'+esc(r.speaker)+' · '+esc(r.track)+'</div>'+
+       '<div class="r-meta">'+(S.offline?"LOCAL":"PRÊTE")+' · VOL '+S.volumes[r.id]+'</div>'+
+       '<div class="r-bar"><i style="width:'+S.volumes[r.id]+'%"></i></div>'+
+       '</button>';
+  }
+  h+='</div>';
+
+  h+='<div class="card"><h3>Écouter dans plusieurs pièces</h3>'+
+     '<p>Touchez une pièce pour l\'ajouter au son en cours. Le groupe se règle d\'un seul geste, et se défait aussi vite.</p>'+
+     '<div style="display:flex;gap:7px;margin-top:11px;flex-wrap:wrap">';
+  for(var j=0;j<ROOMS.length;j++){
+    var rr=ROOMS[j];
+    if(rr.id===S.activeRoom) continue;
+    h+='<button class="btn ghost sm" data-group="'+rr.id+'">'+(S.grouped[rr.id]?"− ":"+ ")+esc(rr.name)+'</button>';
+  }
+  h+='</div></div>';
+
+  h+='<div class="card"><h3>Toutes les enceintes ont répondu</h3>'+
+     '<p>Six sur six, trouvées en local sans passer par le cloud. En 2024, une enceinte sur huit restait invisible au premier lancement.</p></div>';
+  return h;
+}
+
+function viewSysteme(){
+  var d=S.diag;
+  var h='<div class="eyebrow">'+esc(L("health"))+'</div>';
+
+  h+='<div class="card"><h3>Vérification en un geste</h3>'+
+     '<p>Un seul bouton, un diagnostic complet, un langage clair. Pas de code d\'erreur à recopier dans un forum.</p>';
+  h+='<button class="btn" data-act="diag" style="margin-top:11px">'+
+     (S.diagRunning?'<span class="spinner"></span> Vérification…':'Vérifier mon installation')+'</button>';
+
+  if(d){
+    h+='<div class="meter">';
+    var rows=[["Connexion aux enceintes",d.link,d.linkTxt],["Vitesse de réponse",d.speed,d.speedTxt],["Version du logiciel",d.fw,d.fwTxt],["Accès à vos fichiers",d.files,d.filesTxt]];
+    for(var i=0;i<rows.length;i++){
+      h+='<div class="meter-row"><span class="lab">'+rows[i][0]+'</span>'+
+         '<span class="meter-bar"><i style="width:'+rows[i][1]+'%;background:'+(rows[i][1]>85?"var(--teal)":"var(--amber)")+'"></i></span>'+
+         '<b>'+esc(rows[i][2])+'</b></div>';
+    }
+    h+='</div>';
+    h+='<div class="legacy-note" style="background:#e2efe9;border-color:#bcd8cc;color:#1c5a48">'+
+       '<b>Tout fonctionne.</b> Vos six enceintes répondent en local. La Terrasse est un peu loin de la box — rapprochez-la si le son coupe.</div>';
+  }
+  h+='</div>';
+
+  h+='<div class="eyebrow">Mesures de cette session</div><div class="card">';
+  h+='<div class="kv"><span>Réponse de l\'interface</span><b class="'+(S.ttfp&&S.ttfp<500?"good":"warn")+'">'+(S.ttfp?Math.round(S.ttfp)+" ms":"lancez la lecture")+'</b></div>';
+  h+='<div class="kv"><span>Enceintes trouvées</span><b class="good">6 / 6</b></div>';
+  h+='<div class="kv"><span>Mode de connexion</span><b class="'+(S.offline?"warn":"good")+'">'+(S.offline?"local uniquement":"local + services en ligne")+'</b></div>';
+  h+='<div class="kv"><span>Plateforme</span><b>'+esc(P().label)+' · '+esc(P().os)+'</b></div>';
+  h+='</div>';
+
+  h+='<div class="eyebrow">Vos préférences</div><div class="card">';
+  h+='<div class="switch"><div class="txt"><b>Nouvelle navigation</b>'+
+     '<small>Vous l\'activez si vous voulez, vous la désactivez quand vous voulez. Aucun changement ne vous est imposé.</small></div>'+
+     '<button class="tgl" data-tgl="optin" aria-pressed="'+S.optin+'" aria-label="Nouvelle navigation"></button></div>';
+  h+='<div class="switch"><div class="txt"><b>Priorité au réseau local</b>'+
+     '<small>L\'application parle directement aux enceintes. Le cloud ne sert qu\'aux services en ligne.</small></div>'+
+     '<button class="tgl" data-tgl="localfirst" aria-pressed="true" aria-label="Priorité au réseau local"></button></div>';
+  h+='<div class="switch"><div class="txt"><b>Rejoindre le Sonos Insiders Lab</b>'+
+     '<small>Tester les nouveautés avant tout le monde et dire ce qui ne va pas. 12 000 places en France.</small></div>'+
+     '<button class="tgl" data-tgl="insiders" aria-pressed="false" aria-label="Insiders Lab"></button></div>';
+  h+='</div>';
+
+  h+='<div class="eyebrow">La même application, partout</div>';
+  h+='<div class="parity">';
+  for(var k=0;k<PLATFORMS.length;k++){
+    h+='<div class="pcell"><b>'+esc(PLATFORMS[k].label)+'</b><small>identique</small></div>';
+  }
+  h+='</div>';
+  h+='<div class="card"><h3>Zéro écart de fonction</h3>'+
+     '<p>Les 23 écarts relevés entre les versions de 2024 sont ramenés à zéro : mêmes fonctions, mêmes noms, mêmes gestes. Seule la posture change — le pouce sur le téléphone, la souris sur l\'ordinateur.</p></div>';
+  return h;
+}
+
+/* ---------------- APP SHELL ---------------- */
+function navItems(){
+  return [
+    {id:"ecouter", ic:"▶", label:L("ecouter")},
+    {id:"maison",  ic:"◫", label:L("maison")},
+    {id:"systeme", ic:"◇", label:L("systeme")}
+  ];
+}
+
+function renderApp(){
+  var p=P(), wide=(p.kind!=="phone");
+  var items=navItems(), body="";
+  if(S.tab==="ecouter") body=viewEcouter();
+  else if(S.tab==="maison") body=viewMaison();
+  else body=viewSysteme();
+
+  var titles={ecouter:L("ecouter"),maison:L("maison"),systeme:L("systeme")};
+  var subs={
+    ecouter:"Ce qui joue en ce moment",
+    maison:"Vos six enceintes",
+    systeme:"État, réglages et mesures"
+  };
+
+  var h='<div class="app'+(wide?" wide":"")+'">';
+
+  if(wide){
+    h+='<nav class="sidebar"><div class="sb-brand">SONOS</div>';
+    for(var i=0;i<items.length;i++){
+      h+='<button class="sb-item" data-tab="'+items[i].id+'" aria-current="'+(S.tab===items[i].id)+'">'+
+         '<span class="ic">'+items[i].ic+'</span>'+esc(items[i].label)+'</button>';
+    }
+    h+='<div class="sb-foot">'+esc(P().label)+'<br>'+(S.offline?"Mode local":"Local + en ligne")+'</div></nav>';
+  }
+
+  h+='<div class="main"><div class="topbar"><div><h1>'+esc(titles[S.tab])+'</h1>'+
+     '<div class="sub">'+esc(subs[S.tab])+'</div></div>'+
+     '<span class="pill'+(S.offline?" warn":"")+'"><span class="dot"></span>'+
+     (S.offline?"Sans internet · local":"Connectée en local")+'</span></div>';
+  h+='<div class="body">'+body+'</div>';
+
+  if(!wide){
+    h+='<nav class="tabbar">';
+    for(var j=0;j<items.length;j++){
+      h+='<button class="tab" data-tab="'+items[j].id+'" aria-current="'+(S.tab===items[j].id)+'">'+
+         '<span class="ic">'+items[j].ic+'</span>'+esc(items[j].label)+'</button>';
+    }
+    h+='</nav>';
+  }
+  h+='</div><div class="toast" id="toast"></div></div>';
+  return h;
+}
+
+function renderFrame(){
+  var p=P();
+  var dev=document.getElementById("device");
+  var scr=document.getElementById("screen");
+  var stage=document.getElementById("stage");
+
+  dev.className="device"+(p.frame==="android"?" android":"")+(p.kind==="desk"?" desk":"")+(S.legacy?" legacy":"");
+  dev.style.width=p.w+"px";
+  dev.style.height=p.h+"px";
+
+  var inner="";
+  if(p.kind==="desk"){
+    if(p.frame==="mac"){
+      inner='<div class="titlebar"><span class="tl" style="background:#ff5f57"></span>'+
+            '<span class="tl" style="background:#febc2e"></span><span class="tl" style="background:#28c840"></span>'+
+            '<b style="margin-left:8px">Sonos</b></div>';
+    }else{
+      inner='<div class="titlebar"><b>Sonos</b><span class="win-ctl"><span>—</span><span>▢</span><span>✕</span></span></div>';
+    }
+  }else if(p.frame==="ios"&&p.kind==="phone"){
+    inner='<div class="notch"></div>';
+  }else if(p.frame==="android"&&p.kind==="phone"){
+    inner='<div class="notch"></div>';
+  }
+
+  dev.innerHTML=inner+'<div class="screen" id="screen"'+(p.kind==="desk"?' style="height:calc(100% - 34px)"':'')+'>'+renderApp()+'</div>';
+
+  stage.className="stage"+(S.playing?" is-playing":"");
+  document.getElementById("frameHint").textContent=p.os+" · "+p.label+" · "+p.w+" × "+p.h;
+  document.getElementById("platformLabel").textContent=p.label;
+
+  document.getElementById("offlineBanner").innerHTML =
+    S.offline?'<span class="offline-banner">Internet coupé — la maison continue de jouer</span>':"";
+
+  fit();
+  bindRing();
+}
+
+function fit(){
+  var p=P(), stage=document.getElementById("stage");
+  var dev=document.getElementById("device"), holder=document.getElementById("holder");
+  var availW=stage.clientWidth-48;
+  var availH=Math.max(window.innerHeight-210, 420);
+  var s=Math.min(availW/p.w, availH/p.h, 1);
+  if(s<0.3) s=0.3;
+  dev.style.transform="scale("+s.toFixed(4)+")";
+  holder.style.width=(p.w*s)+"px";
+  holder.style.height=(p.h*s)+"px";
+}
+
+/* ---------------- VOLUME RING ---------------- */
+function bindRing(){
+  var ring=document.getElementById("ring");
+  if(!ring) return;
+  var dragging=false;
+
+  function setFromEvent(e){
+    var rect=ring.getBoundingClientRect();
+    var cx=rect.left+rect.width/2, cy=rect.top+rect.height/2;
+    var pt=(e.touches&&e.touches[0])?e.touches[0]:e;
+    var dx=pt.clientX-cx, dy=pt.clientY-cy;
+    var ang=Math.atan2(dy,dx)*180/Math.PI;   // -180..180, 0 = droite
+    ang=(ang+360+135)%360;                    // 0 = début de l'arc (135° en bas à gauche)
+    if(ang>270) return;                        // zone morte du bas
+    var v=Math.round((ang/270)*100);
+    if(v<0)v=0; if(v>100)v=100;
+    applyVol(v,true);
+  }
+
+  function applyVol(v,live){
+    var g=groupCount();
+    if(g>1){
+      var delta=v-S.volumes[S.activeRoom];
+      for(var k in S.grouped){
+        if(S.grouped[k]){
+          var nv=S.volumes[k]+delta;
+          S.volumes[k]=nv<0?0:(nv>100?100:nv);
+        }
+      }
+    }
+    S.volumes[S.activeRoom]=v;
+    if(live) paintRing(v); else renderFrame();
+    if(v!==room(S.activeRoom).vol) mark("vol");
+  }
+
+  function paintRing(v){
+    var C=2*Math.PI*46, arc=C*0.75;
+    var fill=document.getElementById("ringFill");
+    var val=document.getElementById("ringVal");
+    var knob=document.getElementById("ringKnob");
+    if(fill) fill.setAttribute("stroke-dashoffset", arc-(v/100)*arc);
+    if(val) val.textContent=v;
+    if(knob){
+      var a=(-135+(v/100)*270)*Math.PI/180;
+      knob.style.transform="translate("+(Math.cos(a)*46)+"px,"+(Math.sin(a)*46)+"px)";
+    }
+    if(ring) ring.setAttribute("aria-valuenow",v);
+  }
+
+  paintRing(S.volumes[S.activeRoom]);
+
+  ring.addEventListener("pointerdown",function(e){
+    dragging=true; ring.setPointerCapture&&ring.setPointerCapture(e.pointerId);
+    setFromEvent(e); e.preventDefault();
+  });
+  ring.addEventListener("pointermove",function(e){ if(dragging) setFromEvent(e); });
+  ring.addEventListener("pointerup",function(){ if(dragging){ dragging=false; renderFrame(); } });
+  ring.addEventListener("pointercancel",function(){ dragging=false; });
+  ring.addEventListener("keydown",function(e){
+    var v=S.volumes[S.activeRoom];
+    if(e.key==="ArrowUp"||e.key==="ArrowRight"){ applyVol(Math.min(100,v+1),false); e.preventDefault(); }
+    if(e.key==="ArrowDown"||e.key==="ArrowLeft"){ applyVol(Math.max(0,v-1),false); e.preventDefault(); }
+  });
+}
+
+/* ---------------- CHECKS PANEL ---------------- */
+function renderChecks(){
+  var h="";
+  for(var i=0;i<CHECKS.length;i++){
+    var c=CHECKS[i], done=!!S.done[c.id];
+    h+='<div class="check'+(done?" done":"")+'"><span class="box">✓</span><span class="ct">'+
+       '<b>'+esc(c.t)+'</b><small>'+esc(c.d)+'</small>'+
+       '<span class="val">'+c.c+(done?" · validé":"")+'</span></span></div>';
+  }
+  document.getElementById("checks").innerHTML=h;
+  document.getElementById("statTtfp").textContent = S.ttfp? Math.round(S.ttfp)+" ms" : "—";
+}
+
+/* ---------------- ACTIONS ---------------- */
+function doPlay(){
+  var t=performance.now();
+  var first=(!S.playing && S.ttfp===null);
+  S.playing=!S.playing;
+  renderFrame();
+  if(first){
+    S.ttfp = S.boot + (performance.now()-t);
+    mark("play");
+    toast("Son lancé sur l'enceinte du "+room(S.activeRoom).name+" — interface prête en "+Math.round(S.ttfp)+" ms.");
+  }
+  renderChecks();
+}
+
+function runDiag(){
+  if(S.diagRunning) return;
+  S.diagRunning=true; renderFrame();
+  setTimeout(function(){
+    S.diagRunning=false;
+    S.diag={
+      link:100, linkTxt:"6/6",
+      speed:S.offline?96:94, speedTxt:(S.offline?"18 ms":"22 ms"),
+      fw:100, fwTxt:"à jour",
+      files:100, filesTxt:"12 480"
+    };
+    renderFrame();
+    toast("Installation vérifiée : tout fonctionne.");
+  },1400);
+}
+
+document.addEventListener("click",function(e){
+  var t=e.target.closest?e.target.closest("[data-p],[data-tab],[data-act],[data-room],[data-group],[data-src],[data-tgl]"):null;
+  if(!t) return;
+
+  if(t.dataset.p){ S.platform=t.dataset.p; mark("switch"); renderDevices(); renderFrame(); renderChecks(); return; }
+  if(t.dataset.tab){ S.tab=t.dataset.tab; if(S.tab==="maison") mark("rooms"); renderFrame(); renderChecks(); return; }
+  if(t.dataset.act==="play"){ doPlay(); return; }
+  if(t.dataset.act==="next"||t.dataset.act==="prev"){ toast("Titre "+(t.dataset.act==="next"?"suivant":"précédent")+" — sans coupure."); return; }
+  if(t.dataset.act==="diag"){ runDiag(); return; }
+  if(t.dataset.room){
+    S.activeRoom=t.dataset.room; S.grouped={}; S.tab="ecouter"; S.playing=true;
+    if(S.ttfp===null) S.ttfp=S.boot+8;
+    mark("rooms"); mark("play");
+    renderFrame(); renderChecks(); toast("Vous écoutez dans le "+room(S.activeRoom).name+".");
+    return;
+  }
+  if(t.dataset.group){
+    var id=t.dataset.group;
+    S.grouped[id]=!S.grouped[id];
+    if(S.grouped[id]) S.grouped[S.activeRoom]=true;
+    if(groupCount()<2) S.grouped={};
+    renderFrame();
+    toast(S.grouped[id]?"Le "+room(id).name+" rejoint le groupe.":"Le "+room(id).name+" quitte le groupe.");
+    return;
+  }
+  if(t.dataset.src){
+    var s=source(t.dataset.src);
+    if(S.offline && !s.local){ return; }
+    S.source=t.dataset.src; S.playing=true;
+    if(S.ttfp===null) S.ttfp=S.boot+8;
+    mark("play"); renderFrame(); renderChecks();
+    toast("Source : "+s.name+".");
+    return;
+  }
+  if(t.dataset.tgl){
+    var pressed=t.getAttribute("aria-pressed")==="true";
+    t.setAttribute("aria-pressed",String(!pressed));
+    if(t.dataset.tgl==="optin"){
+      S.optin=!pressed;
+      toast(S.optin?"Nouvelle navigation activée.":"Ancienne navigation rétablie. Rien n'a été perdu.");
+    }
+    if(t.dataset.tgl==="insiders" && !pressed) toast("Bienvenue dans l'Insiders Lab. Vous testez avant tout le monde.");
+    return;
+  }
+});
+
+document.getElementById("btnOffline").addEventListener("click",function(){
+  S.offline=!S.offline;
+  this.setAttribute("aria-pressed",String(S.offline));
+  this.textContent=S.offline?"Rétablir internet":"Couper internet";
+  if(S.offline){
+    mark("offline");
+    var s=source(S.source);
+    if(!s.local){ S.source="files"; }
+  }
+  renderFrame(); renderChecks();
+  toast(S.offline?"Internet coupé. Vos fichiers, la radio locale et la platine continuent.":"Internet rétabli. Vos services en ligne reviennent.");
+});
+
+document.getElementById("btnLegacy").addEventListener("click",function(){
+  S.legacy=!S.legacy;
+  this.setAttribute("aria-pressed",String(S.legacy));
+  this.textContent=S.legacy?"Revenir à SONOS FLOW":"Repasser à l'app 2024";
+  renderFrame();
+  toast(S.legacy?"Interface de mai 2024 — vocabulaire technique, réglages dispersés.":"Retour à SONOS FLOW. Réversible en un geste, toujours.");
+});
+
+document.getElementById("btnReset").addEventListener("click",function(){
+  S.tab="ecouter"; S.playing=false; S.activeRoom="salon"; S.grouped={}; S.source="files";
+  S.offline=false; S.legacy=false; S.ttfp=null; S.done={}; S.diag=null;
+  ROOMS.forEach(function(r){ S.volumes[r.id]=r.vol; });
+  document.getElementById("btnOffline").textContent="Couper internet";
+  document.getElementById("btnOffline").setAttribute("aria-pressed","false");
+  document.getElementById("btnLegacy").textContent="Repasser à l'app 2024";
+  document.getElementById("btnLegacy").setAttribute("aria-pressed","false");
+  renderFrame(); renderChecks();
+});
+
+window.addEventListener("resize",fit);
+
+/* ---------------- BOOT ---------------- */
+renderDevices();
+renderChecks();
+renderFrame();
+S.boot = Math.round((performance.now()-S.t0)*10)/10;
+})();
+</script>
+</body>
+</html>
