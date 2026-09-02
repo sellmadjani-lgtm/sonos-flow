@@ -2,1057 +2,988 @@
 <html lang="fr">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>SONOS FLOW — Prototype · Agence RESONANCE</title>
-<meta name="description" content="Prototype interactif de la nouvelle application Sonos. Une seule expérience, six plateformes. Réponse à l'appel d'offres Sonos — EFAP MBA DMB 5A.">
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Archivo:wght@500;600;700&family=Instrument+Sans:wght@400;500;600&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>RADAR — Prototype de soutenance</title>
 <style>
 :root{
-  --ink:#121215;
-  --ink-2:#1c1d21;
-  --ink-3:#2a2c31;
-  --paper:#faf9f7;
-  --grille:#e4e1dc;
-  --grille-dot:#cfcbc4;
-  --slate:#6a6d75;
-  --slate-2:#9b9ea6;
-  --line:#dedbd6;
-  --accent:#e04e33;
-  --teal:#1f6f63;
-  --amber:#c9932a;
-  --ok:#2f7d52;
-
-  --f-display:"Archivo","Helvetica Neue",Arial,sans-serif;
-  --f-ui:"Instrument Sans","Helvetica Neue",Arial,sans-serif;
-  --f-mono:"JetBrains Mono","SFMono-Regular",Consolas,monospace;
-
-  --r:14px;
-  --pad:20px;
+  --encre:#101C2B; --encre2:#1D2E42; --encre3:#2C3F55;
+  --papier:#E7EBEF; --trait:#C6CFD8; --trait2:#DFE5EB;
+  --acier:#5D6E80; --acier2:#7C8B9A;
+  --rouge:#A32D24; --rougeBg:#FAEDEC; --rougeBd:#E0BDB9;
+  --ocre:#8A6212; --ocreBg:#FBF3E2; --ocreBd:#E3D2AC;
+  --vert:#1B5C48; --vertBg:#EAF3EF; --vertBd:#B9D4C9;
+  --bleu:#1F5C9E; --bleuBg:#EBF2F9; --bleuBd:#B8D0E8;
+  --sans:ui-sans-serif,system-ui,-apple-system,"Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif;
+  --mono:ui-monospace,"SF Mono",SFMono-Regular,Menlo,Consolas,"Liberation Mono",monospace;
 }
-
 *{box-sizing:border-box;margin:0;padding:0}
-html,body{height:100%}
-body{
-  font-family:var(--f-ui);
-  background:var(--ink);
-  color:var(--paper);
-  -webkit-font-smoothing:antialiased;
-  overflow-x:hidden;
+body{font-family:var(--sans);background:var(--papier);color:var(--encre);font-size:14px;line-height:1.5;-webkit-font-smoothing:antialiased}
+button{font:inherit;color:inherit;background:none;border:none;cursor:pointer;text-align:left}
+a{color:var(--bleu)}
+:focus-visible{outline:2px solid var(--bleu);outline-offset:2px}
+.mono{font-family:var(--mono);font-variant-numeric:tabular-nums}
+
+.bar{background:var(--encre);color:#fff;display:flex;align-items:stretch;position:sticky;top:0;z-index:40;border-bottom:3px solid var(--bleu)}
+.brand{display:flex;align-items:center;gap:11px;padding:10px 18px;border-right:1px solid var(--encre3)}
+.mk{width:25px;height:25px;border:1.5px solid #fff;border-radius:50%;display:grid;place-items:center;position:relative;flex:none}
+.mk::before{content:"";width:9px;height:9px;border-radius:50%;background:var(--bleu)}
+.mk::after{content:"";position:absolute;inset:-1.5px;border-radius:50%;border:1.5px solid transparent;border-top-color:rgba(255,255,255,.85);animation:sw 3.6s linear infinite}
+@keyframes sw{to{transform:rotate(360deg)}}
+.brand b{font-size:15.5px;letter-spacing:.24em;font-weight:600;display:block}
+.brand small{font-size:8.5px;letter-spacing:.14em;color:#8FA3B8;text-transform:uppercase}
+.tabs{display:flex;margin-left:auto}
+.tabs button{padding:0 17px;font-size:11px;letter-spacing:.06em;text-transform:uppercase;color:#9DB0C3;border-bottom:3px solid transparent;margin-bottom:-3px;display:flex;align-items:center;gap:7px}
+.tabs button:hover{color:#fff;background:var(--encre2)}
+.tabs button.on{color:#fff;border-bottom-color:#fff;background:var(--encre2)}
+.tabs .dot{width:7px;height:7px;border-radius:50%;flex:none}
+.d-fo{background:#4E9BD8} .d-bo{background:#E6BE68} .d-ar{background:#7FCDAF}
+.ctx{display:flex;align-items:center;padding:8px 16px;border-left:1px solid var(--encre3);min-width:210px}
+.ctx .w{font-size:12px;font-weight:600;line-height:1.2}
+.ctx .m{font-size:9.5px;color:#8FA3B8}
+
+.aiband{background:var(--encre2);color:#B9C9D8;font-size:10.5px;padding:6px 18px;display:flex;gap:8px;border-bottom:1px solid var(--trait)}
+.aiband b{color:#fff}
+.aiband.int{background:#3A2E12;color:#E6D3A8}
+.aiband.int b{color:#F4E4BD}
+
+.shell{display:flex;min-height:calc(100vh - 100px)}
+.rail{width:222px;flex:none;background:#fff;border-right:1px solid var(--trait);padding:13px 0;display:flex;flex-direction:column}
+.rail h6{font-size:8.5px;letter-spacing:.16em;text-transform:uppercase;color:var(--acier2);padding:0 17px;margin:12px 0 6px}
+.rail h6:first-child{margin-top:0}
+.rail button{display:flex;width:100%;align-items:center;gap:9px;padding:7px 17px;font-size:12.5px;border-left:3px solid transparent}
+.rail button:hover{background:var(--papier)}
+.rail button.on{border-left-color:var(--bleu);background:var(--bleuBg);font-weight:600;color:var(--bleu)}
+.rail .n{font-family:var(--mono);font-size:10px;color:var(--acier2);width:15px;flex:none}
+.rail button.on .n{color:var(--bleu)}
+.rail .pill{margin-left:auto;font-family:var(--mono);font-size:9px;background:var(--rouge);color:#fff;border-radius:9px;padding:1px 6px}
+.railfoot{margin-top:auto;padding:12px 17px;border-top:1px solid var(--trait2);font-size:10px;color:var(--acier2);line-height:1.5}
+main{flex:1;min-width:0;padding:20px 24px 90px;max-width:1220px}
+
+.eyebrow{font-size:9px;letter-spacing:.17em;text-transform:uppercase;color:var(--acier2);display:flex;align-items:center;gap:9px;margin-bottom:6px}
+.eyebrow::after{content:"";flex:1;height:1px;background:var(--trait)}
+h1{font-size:23px;letter-spacing:-.022em;font-weight:650;line-height:1.18}
+h2{font-size:15px;font-weight:650}
+h3{font-size:12.5px;font-weight:650}
+.lede{color:var(--acier);font-size:13px;max-width:66ch;margin-top:6px}
+.card{background:#fff;border:1px solid var(--trait);border-radius:3px;margin-bottom:15px}
+.card>header{padding:10px 14px;border-bottom:1px solid var(--trait2);display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+.card>.body{padding:14px}
+.grid{display:grid;gap:15px}
+.g2{grid-template-columns:1fr 1fr} .g3{grid-template-columns:repeat(3,1fr)} .g4{grid-template-columns:repeat(4,1fr)}
+.row{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.sep{flex:1}
+
+.stamp{display:inline-flex;align-items:center;gap:6px;font-family:var(--mono);font-size:9.5px;letter-spacing:.06em;text-transform:uppercase;color:var(--encre2);border:1px solid var(--trait);border-left:3px solid var(--encre2);background:#fff;padding:3px 8px;border-radius:2px}
+.stamp em{font-style:normal;color:var(--acier2)}
+.tag{font-family:var(--mono);font-size:9.5px;letter-spacing:.05em;text-transform:uppercase;padding:2px 7px;border-radius:2px;border:1px solid;white-space:nowrap;display:inline-block}
+.t-r{color:var(--rouge);border-color:var(--rougeBd);background:var(--rougeBg)}
+.t-o{color:var(--ocre);border-color:var(--ocreBd);background:var(--ocreBg)}
+.t-v{color:var(--vert);border-color:var(--vertBd);background:var(--vertBg)}
+.t-b{color:var(--bleu);border-color:var(--bleuBd);background:var(--bleuBg)}
+.t-n{color:var(--acier);border-color:var(--trait);background:var(--papier)}
+
+.btn{display:inline-flex;align-items:center;gap:6px;padding:8px 14px;border-radius:2px;font-size:12.5px;font-weight:600;border:1px solid var(--trait);background:#fff}
+.btn:hover:not(:disabled){border-color:var(--acier);background:var(--papier)}
+.btn.pri{background:var(--encre);color:#fff;border-color:var(--encre)}
+.btn.acc{background:var(--bleu);color:#fff;border-color:var(--bleu)}
+.btn.acc:hover:not(:disabled){background:#17497F}
+.btn.sm{padding:5px 10px;font-size:11.5px}
+.btn:disabled{opacity:.45;cursor:not-allowed}
+
+table{width:100%;border-collapse:collapse;font-size:12.5px}
+th{text-align:left;font-size:8.5px;letter-spacing:.13em;text-transform:uppercase;color:var(--acier2);font-weight:600;padding:8px 10px;border-bottom:1px solid var(--trait);background:var(--papier);white-space:nowrap}
+td{padding:9px 10px;border-bottom:1px solid var(--trait2);vertical-align:top}
+tbody tr:last-child td{border-bottom:none}
+tr.cl{cursor:pointer} tr.cl:hover{background:var(--bleuBg)}
+td.num{font-family:var(--mono);text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
+.ref{font-family:var(--mono);font-size:11.5px;font-weight:600;display:block}
+.inci{font-size:10.5px;color:var(--acier2);line-height:1.35}
+.kv td:first-child{color:var(--acier2);font-size:11.5px;width:190px}
+
+/* réglette */
+.reg{padding:12px 14px;border:1px solid var(--trait);background:#fff;border-radius:3px;margin-bottom:15px}
+.reg .rh{display:flex;justify-content:space-between;align-items:flex-start;margin-bottom:9px;gap:12px}
+.reg .lab{font-size:9px;letter-spacing:.15em;text-transform:uppercase;color:var(--acier2)}
+.reg .dt{font-family:var(--mono);font-size:12px;font-weight:600;margin-top:3px}
+.reg .j{font-family:var(--mono);font-size:23px;font-weight:600;letter-spacing:-.03em;line-height:1;text-align:right;white-space:nowrap}
+.reg .j span{font-size:9.5px;font-weight:400;color:var(--acier2);letter-spacing:.08em;margin-left:4px}
+.sc{position:relative;height:26px}
+.sc .rule{position:absolute;inset:0 0 13px 0;background:var(--papier);border:1px solid var(--trait);overflow:hidden}
+.sc .tk{position:absolute;inset:0;background-image:repeating-linear-gradient(90deg,var(--trait) 0 1px,transparent 1px 8.333%)}
+.sc .zn{position:absolute;top:0;bottom:0;right:0;width:24.6%;background:repeating-linear-gradient(45deg,rgba(163,45,36,.13) 0 4px,transparent 4px 8px);border-left:1px dashed rgba(163,45,36,.5)}
+.sc .fl{position:absolute;top:0;bottom:0;left:0;width:0;background:var(--encre2);transition:width 1s cubic-bezier(.22,1,.36,1)}
+.sc .nw{position:absolute;top:-3px;width:2px;height:20px;background:var(--rouge);left:0;transition:left 1s cubic-bezier(.22,1,.36,1)}
+.sc .mk2{position:absolute;left:0;right:0;bottom:0;display:flex;justify-content:space-between;font-family:var(--mono);font-size:8px;color:var(--acier2)}
+.reg.crit .fl{background:var(--rouge)} .reg.warn .fl{background:var(--ocre)}
+
+/* jauge de tolérance */
+.jauge{border:1px solid var(--trait);background:#fff;border-radius:3px;padding:12px 14px;margin-bottom:15px}
+.jauge .jh{display:flex;justify-content:space-between;align-items:baseline;margin-bottom:10px}
+.jauge .jt{font-size:9px;letter-spacing:.14em;text-transform:uppercase;color:var(--acier2)}
+.jauge .jv{font-family:var(--mono);font-size:19px;font-weight:600}
+.jauge .track{position:relative;height:22px;background:var(--papier);border:1px solid var(--trait)}
+.jauge .grad{position:absolute;inset:0;background-image:repeating-linear-gradient(90deg,var(--trait) 0 1px,transparent 1px 10%)}
+.jauge .ok{position:absolute;top:0;bottom:0;left:0;background:var(--vertBg)}
+.jauge .over{position:absolute;top:0;bottom:0;background:repeating-linear-gradient(45deg,rgba(163,45,36,.22) 0 4px,transparent 4px 8px)}
+.jauge .val{position:absolute;top:-3px;bottom:-3px;width:3px;background:var(--rouge)}
+.jauge .seuil{position:absolute;top:-5px;bottom:-5px;width:2px;background:var(--encre);border-left:1px dashed var(--encre)}
+.jauge .lg{display:flex;justify-content:space-between;font-family:var(--mono);font-size:9.5px;color:var(--acier2);margin-top:9px}
+
+/* compteurs */
+.stats{display:grid;grid-template-columns:repeat(3,1fr);border:1px solid var(--trait);background:#fff;border-radius:3px;overflow:hidden;margin:16px 0 15px}
+.st{padding:14px;border-right:1px solid var(--trait2);position:relative;width:100%}
+.st:last-child{border-right:none} .st:hover{background:var(--papier)}
+.st::before{content:"";position:absolute;left:0;top:0;bottom:0;width:4px}
+.st.r::before{background:var(--rouge)} .st.o::before{background:var(--ocre)} .st.v::before{background:var(--vert)}
+.st .k{font-family:var(--mono);font-size:31px;font-weight:600;letter-spacing:-.04em;line-height:1}
+.st.r .k{color:var(--rouge)} .st.o .k{color:var(--ocre)} .st.v .k{color:var(--vert)}
+.st .l{font-size:11.5px;font-weight:600;margin-top:4px}
+.st .d{font-size:10px;color:var(--acier2);margin-top:2px}
+
+/* comparateur */
+.cmp{overflow-x:auto} .cmp table{min-width:780px}
+.cmp th.opt{background:#fff;border-bottom:2px solid var(--trait);text-transform:none;letter-spacing:0;font-size:12px;color:var(--encre);padding:11px 10px;vertical-align:top;white-space:normal}
+.cmp th.opt.sel{background:var(--bleuBg);border-bottom-color:var(--bleu)}
+.cmp td.cr{font-weight:600;font-size:11.5px;background:var(--papier);width:168px}
+.cmp td.sel{background:var(--bleuBg)}
+.cmp .lim{color:var(--rouge);font-size:11.5px}
+
+/* molécule */
+.mol{border:1px solid var(--trait);background:#fff;border-radius:3px;padding:12px}
+.mol svg{display:block;width:100%;height:auto}
+.mol .cap{font-family:var(--mono);font-size:9.5px;color:var(--acier2);text-align:center;margin-top:7px;letter-spacing:.04em}
+.mol .grp{fill:var(--rougeBg);stroke:var(--rouge);stroke-width:1.4}
+.molbtn{display:flex;gap:6px;justify-content:center;margin-top:8px}
+.molbtn button{font-family:var(--mono);font-size:10px;padding:3px 9px;border:1px solid var(--trait);border-radius:2px}
+.molbtn button.on{background:var(--encre);color:#fff;border-color:var(--encre)}
+@keyframes spin3d{to{transform:rotate(360deg)}}
+.rot{transform-origin:center;animation:spin3d 9s linear infinite}
+
+/* allégations */
+.cl2{display:flex;gap:12px;padding:12px 14px;border:1px solid var(--trait);border-radius:3px;background:#fff;margin-bottom:8px;align-items:flex-start}
+.cl2 .ic{width:24px;height:24px;flex:none;border-radius:2px;display:grid;place-items:center;font-family:var(--mono);font-weight:700;font-size:13px;border:1px solid}
+.cl2.ok .ic{background:var(--vertBg);color:var(--vert);border-color:var(--vertBd)}
+.cl2.cond .ic{background:var(--ocreBg);color:var(--ocre);border-color:var(--ocreBd)}
+.cl2.ko .ic{background:var(--rougeBg);color:var(--rouge);border-color:var(--rougeBd)}
+.cl2 .tx{flex:1;min-width:0} .cl2 .tx b{font-size:13px} .cl2 .tx p{font-size:11.5px;color:var(--acier);margin-top:2px}
+
+/* dossier */
+.doc{background:#fff;border:1px solid var(--trait);border-radius:3px;overflow:hidden}
+.doc .sh{padding:18px 22px;border-bottom:1px dashed var(--trait)}
+.doc .sh h4{font-size:14px;margin-bottom:3px}
+.doc .sh .sb{font-family:var(--mono);font-size:9.5px;color:var(--acier2);letter-spacing:.05em;text-transform:uppercase}
+.doc ol{list-style:none;counter-reset:s}
+.doc li{counter-increment:s;padding:8px 22px;border-bottom:1px solid var(--trait2);display:flex;gap:11px;align-items:center;font-size:12.5px;opacity:.3;transition:opacity .3s}
+.doc li.done{opacity:1}
+.doc li::before{content:counter(s,decimal-leading-zero);font-family:var(--mono);font-size:10px;color:var(--acier2);width:20px;flex:none}
+.doc li .ck{margin-left:auto;color:var(--vert);font-family:var(--mono);font-size:11px;opacity:0;transition:opacity .3s}
+.doc li.done .ck{opacity:1}
+.mention{background:var(--papier);padding:12px 22px;font-size:10.5px;color:var(--acier);border-top:1px solid var(--trait)}
+
+/* flux */
+.wire{display:grid;grid-template-columns:1fr 40px 1fr;align-items:center;margin:13px 0}
+.node{border:1px solid var(--trait);background:#fff;border-radius:3px;padding:11px 13px;transition:.25s}
+.node .t{font-size:8.5px;letter-spacing:.13em;text-transform:uppercase;color:var(--acier2)}
+.node .v{font-family:var(--mono);font-size:12px;font-weight:600;margin-top:4px}
+.node.live{border-color:var(--bleu);box-shadow:0 0 0 3px var(--bleuBg)}
+.arw{display:grid;place-items:center;color:var(--trait);font-family:var(--mono);font-size:15px;transition:.25s}
+.arw.live{color:var(--bleu)}
+.log{font-family:var(--mono);font-size:10.5px;padding:5px 11px;border-left:2px solid var(--trait2);color:var(--acier);opacity:0;transform:translateX(-5px);transition:.3s}
+.log.on{opacity:1;transform:none;border-left-color:var(--bleu);color:var(--encre2)}
+.log b{color:var(--vert)}
+
+/* jalons */
+.jr{display:flex;margin:8px 0 4px}
+.jal{flex:1;text-align:center;position:relative;padding-top:21px}
+.jal::before{content:"";position:absolute;top:6px;left:0;right:0;height:2px;background:var(--trait)}
+.jal:first-child::before{left:50%} .jal:last-child::before{right:50%}
+.jal .dot{position:absolute;top:0;left:50%;transform:translateX(-50%);width:13px;height:13px;border-radius:50%;background:#fff;border:2px solid var(--trait)}
+.jal.done .dot{background:var(--vert);border-color:var(--vert)}
+.jal.now .dot{border-color:var(--bleu);box-shadow:0 0 0 4px var(--bleuBg)}
+.jal .lb{font-size:10px;color:var(--acier);line-height:1.3;padding:0 3px}
+.jal.done .lb,.jal.now .lb{color:var(--encre);font-weight:600}
+.jal .src{font-family:var(--mono);font-size:8px;color:var(--bleu);margin-top:2px}
+
+/* kit B2B2C */
+.kit{border:1px solid var(--trait);background:#fff;border-radius:3px;margin-bottom:8px;overflow:hidden}
+.kit>button{width:100%;padding:11px 14px;display:flex;gap:11px;align-items:center;font-size:12.5px;font-weight:600}
+.kit>button:hover{background:var(--papier)}
+.kit .who{margin-left:auto;font-size:10px;color:var(--acier2);font-weight:400}
+.kit .ar{font-family:var(--mono);color:var(--acier2);margin-left:10px}
+.kit .pn{padding:0 14px 13px;border-top:1px solid var(--trait2);display:none}
+.kit.open .pn{display:block}
+.kit .out{margin-top:11px;padding:12px 14px;background:var(--papier);border-left:3px solid var(--bleu);font-size:12.5px;line-height:1.6}
+.kit .out.warn{border-left-color:var(--rouge);background:var(--rougeBg)}
+
+/* PLM */
+.plm{display:grid;grid-template-columns:1fr 90px 1fr;align-items:center;gap:0;margin:14px 0}
+.plmbox{border:1px solid var(--trait);background:#fff;border-radius:3px;padding:14px}
+.plmbox h4{font-size:12.5px;margin-bottom:8px}
+.plmbox ul{list-style:none;font-size:11.5px;color:var(--acier);line-height:1.7}
+.plmbox li::before{content:"·";color:var(--bleu);font-weight:700;margin-right:6px}
+.plmbox.no li::before{content:"×";color:var(--rouge)}
+.plmarw{text-align:center;font-family:var(--mono);font-size:11px;color:var(--bleu);line-height:2}
+
+/* graphe */
+.chart{border:1px solid var(--trait);background:#fff;border-radius:3px;padding:14px}
+.chart svg{display:block;width:100%;height:auto}
+
+/* couches */
+.lay2{display:flex;gap:11px;padding:11px 13px;border:1px solid var(--trait);border-radius:3px;margin-bottom:7px;background:#fff;align-items:flex-start}
+.lay2.ia{background:var(--ocreBg);border-color:var(--ocreBd)}
+.lay2 .no{font-family:var(--mono);font-size:10.5px;color:var(--acier2);flex:none;padding-top:2px}
+.lay2 b{font-size:12.5px;display:block}
+.lay2 p{font-size:11.5px;color:var(--acier);margin-top:2px;line-height:1.45}
+.lay2 .chip{margin-left:auto;flex:none;font-family:var(--mono);font-size:8.5px;letter-spacing:.07em;text-transform:uppercase;padding:2px 7px;border-radius:2px;color:#fff}
+.chip.det{background:var(--vert)} .chip.mod{background:var(--ocre)}
+
+/* KPI */
+.kpi{border:1px solid var(--trait);background:#fff;border-radius:3px;padding:13px}
+.kpi .id{font-family:var(--mono);font-size:9.5px;color:var(--bleu);letter-spacing:.1em}
+.kpi .k{font-family:var(--mono);font-size:25px;font-weight:600;letter-spacing:-.03em;margin:4px 0 2px}
+.kpi .l{font-size:11px;color:var(--acier);line-height:1.4}
+
+.fn{display:flex;align-items:center;gap:12px;margin-bottom:5px}
+.fn .bar2{height:31px;border-radius:2px;display:flex;align-items:center;padding:0 10px;color:#fff;font-family:var(--mono);font-size:11.5px;font-weight:600;min-width:58px;width:0;transition:width .8s cubic-bezier(.22,1,.36,1)}
+.fn .lb{font-size:11.5px;color:var(--acier)} .fn .lb b{color:var(--encre);font-weight:600;display:block;font-size:12.5px}
+
+.ctrl{position:fixed;left:0;right:0;bottom:0;z-index:45;background:var(--encre);color:#fff;display:flex;align-items:center;gap:13px;padding:0 18px;height:50px;border-top:3px solid var(--bleu)}
+.ctrl.hide{display:none}
+.ctrl .sp{font-family:var(--mono);font-size:10.5px;color:#8FA3B8;white-space:nowrap}
+.ctrl .sp b{color:#fff}
+.ctrl .nm{font-size:12px;color:#C9D8E6;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:290px}
+.prog{flex:1;display:flex;gap:3px;height:5px;min-width:70px}
+.prog i{flex:1;background:var(--encre3);border-radius:1px}
+.prog i.on{background:var(--bleu)} .prog i.pass{background:#5C86B5}
+.ctrl button{border:1px solid var(--encre3);padding:6px 12px;border-radius:2px;font-size:12px;font-weight:600;color:#fff}
+.ctrl button:hover:not(:disabled){background:var(--encre2)}
+.ctrl button:disabled{opacity:.35;cursor:not-allowed}
+.ctrl button.go{background:var(--bleu);border-color:var(--bleu)}
+
+.hide{display:none!important}
+@media (max-width:1000px){
+  .rail{display:none} main{padding:15px 13px 95px} .g2,.g3,.g4{grid-template-columns:1fr}
+  .ctx{display:none} .tabs button{padding:0 10px;font-size:10px} .plm{grid-template-columns:1fr}
 }
-button{font:inherit;color:inherit;background:none;border:none;cursor:pointer}
-:focus-visible{outline:2px solid var(--accent);outline-offset:2px;border-radius:4px}
 @media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
-
-/* ---------- SHELL ---------- */
-.rail{
-  display:flex;align-items:center;gap:16px;flex-wrap:wrap;
-  padding:12px 22px;border-bottom:1px solid #26272c;
-  position:sticky;top:0;z-index:60;background:rgba(18,18,21,.92);backdrop-filter:blur(10px);
-}
-.brand{display:flex;align-items:baseline;gap:10px;font-family:var(--f-display);font-weight:700;letter-spacing:.14em;font-size:12px;text-transform:uppercase}
-.brand em{font-style:normal;color:var(--slate-2);font-weight:500;letter-spacing:.1em}
-.brand b{color:var(--accent)}
-.rail-meta{margin-left:auto;font-family:var(--f-mono);font-size:10.5px;color:var(--slate-2);letter-spacing:.04em}
-.rail-meta span{color:var(--paper)}
-
-.devices{
-  display:flex;gap:6px;padding:10px 22px;border-bottom:1px solid #26272c;
-  overflow-x:auto;scrollbar-width:none;position:sticky;top:47px;z-index:59;background:rgba(18,18,21,.92);backdrop-filter:blur(10px);
-}
-.devices::-webkit-scrollbar{display:none}
-.dev{
-  flex:0 0 auto;padding:7px 13px;border:1px solid #313337;border-radius:999px;
-  font-size:12px;color:var(--slate-2);white-space:nowrap;transition:.15s;letter-spacing:.01em;
-}
-.dev:hover{border-color:#4a4c52;color:var(--paper)}
-.dev[aria-pressed="true"]{background:var(--paper);color:var(--ink);border-color:var(--paper);font-weight:600}
-.dev small{font-family:var(--f-mono);font-size:9.5px;opacity:.55;margin-left:6px}
-
-.wrap{display:grid;grid-template-columns:minmax(0,1fr) 372px;gap:0;min-height:calc(100vh - 96px)}
-@media(max-width:1080px){.wrap{grid-template-columns:1fr}.stage{position:relative;top:0;height:auto;min-height:74vh}}
-
-/* ---------- STAGE ---------- */
-.stage{
-  position:sticky;top:96px;align-self:start;height:calc(100vh - 96px);
-  display:flex;align-items:center;justify-content:center;
-  padding:24px 22px 46px;overflow:hidden;
-  background:
-    radial-gradient(circle at 50% 0%, #1e2024 0%, #121215 62%);
-}
-.stage::before{
-  content:"";position:absolute;inset:0;
-  background-image:radial-gradient(circle, #ffffff0d 1px, transparent 1.15px);
-  background-size:9px 9px;
-  mask-image:radial-gradient(ellipse 70% 60% at 50% 45%, #000 20%, transparent 78%);
-  -webkit-mask-image:radial-gradient(ellipse 70% 60% at 50% 45%, #000 20%, transparent 78%);
-  pointer-events:none;
-}
-.stage.is-playing::before{animation:breathe 4.2s ease-in-out infinite}
-@keyframes breathe{0%,100%{opacity:1;background-size:9px 9px}50%{opacity:.62;background-size:9.6px 9.6px}}
-
-.stage-foot{
-  position:absolute;left:22px;right:22px;bottom:12px;z-index:30;
-  display:flex;align-items:center;gap:12px;flex-wrap:wrap;
-}
-.frame-hint{
-  font-family:var(--f-mono);font-size:10px;color:var(--slate);
-  letter-spacing:.08em;text-transform:uppercase;
-}
-.offline-banner{
-  margin-left:auto;background:var(--amber);color:#20180a;font-size:11px;font-weight:600;
-  padding:5px 13px;border-radius:999px;letter-spacing:.02em;
-}
-
-/* ---------- DEVICE FRAME ---------- */
-.holder{position:relative}
-.device{
-  position:absolute;top:0;left:0;background:var(--ink);border-radius:38px;padding:11px;
-  box-shadow:0 40px 90px -20px #000, 0 0 0 1px #3a3c42;
-  transform-origin:top left;
-}
-.device.android{border-radius:26px}
-.device.desk{border-radius:12px;padding:0;box-shadow:0 40px 90px -24px #000,0 0 0 1px #3a3c42}
-.notch{
-  position:absolute;top:16px;left:50%;transform:translateX(-50%);
-  width:96px;height:24px;background:var(--ink);border-radius:999px;z-index:12;
-}
-.android .notch{width:9px;height:9px;top:15px;left:50%}
-.titlebar{
-  height:34px;display:flex;align-items:center;gap:8px;padding:0 12px;
-  background:#1c1d21;border-radius:12px 12px 0 0;border-bottom:1px solid #2c2e33;
-}
-.tl{width:11px;height:11px;border-radius:50%}
-.win-ctl{margin-left:auto;display:flex;gap:16px;color:var(--slate-2);font-size:11px;font-family:var(--f-mono)}
-.titlebar b{font-size:11.5px;font-weight:500;color:var(--slate-2);letter-spacing:.02em}
-
-.screen{
-  position:relative;overflow:hidden;background:var(--paper);color:var(--ink);
-  border-radius:28px;height:100%;display:flex;flex-direction:column;
-}
-.android .screen{border-radius:18px}
-.desk .screen{border-radius:0 0 12px 12px}
-
-/* ---------- APP ---------- */
-.app{display:flex;flex-direction:column;height:100%;min-height:0;font-size:14px}
-.app.wide{flex-direction:row}
-
-.sidebar{
-  width:206px;flex:0 0 206px;border-right:1px solid var(--line);
-  padding:18px 12px;display:flex;flex-direction:column;gap:3px;background:#f4f2ef;
-}
-.sidebar .sb-brand{
-  font-family:var(--f-display);font-weight:700;letter-spacing:.22em;font-size:11px;
-  padding:0 10px 16px;color:var(--ink);
-}
-.sb-item{
-  display:flex;align-items:center;gap:10px;padding:9px 11px;border-radius:9px;
-  color:var(--slate);font-size:13.5px;font-weight:500;text-align:left;width:100%;transition:.12s;
-}
-.sb-item:hover{background:#e9e6e1;color:var(--ink)}
-.sb-item[aria-current="true"]{background:var(--ink);color:var(--paper)}
-.sb-item .ic{width:16px;text-align:center;flex:0 0 16px}
-.sb-foot{margin-top:auto;padding:12px 11px 0;border-top:1px solid var(--line);font-size:11px;color:var(--slate)}
-
-.main{flex:1;min-width:0;min-height:0;display:flex;flex-direction:column}
-.topbar{
-  display:flex;align-items:center;gap:10px;padding:16px var(--pad) 10px;flex:0 0 auto;
-}
-.topbar h1{font-family:var(--f-display);font-size:19px;font-weight:700;letter-spacing:-.01em}
-.topbar .sub{font-size:12px;color:var(--slate);margin-top:1px}
-.pill{
-  margin-left:auto;display:inline-flex;align-items:center;gap:6px;
-  font-family:var(--f-mono);font-size:10px;padding:4px 9px;border-radius:999px;
-  background:#eceae6;color:var(--slate);letter-spacing:.03em;white-space:nowrap;
-}
-.pill .dot{width:6px;height:6px;border-radius:50%;background:var(--teal)}
-.pill.warn{background:#f7edd8;color:#7a5b12}
-.pill.warn .dot{background:var(--amber)}
-
-.body{flex:1;min-height:0;overflow-y:auto;padding:4px var(--pad) 18px;scrollbar-width:thin}
-.body::-webkit-scrollbar{width:5px}
-.body::-webkit-scrollbar-thumb{background:#d5d2cc;border-radius:9px}
-
-.tabbar{
-  flex:0 0 auto;display:flex;border-top:1px solid var(--line);background:#f4f2efee;
-  backdrop-filter:blur(8px);padding:7px 6px 9px;
-}
-.tab{
-  flex:1;display:flex;flex-direction:column;align-items:center;gap:3px;
-  padding:6px 2px;border-radius:10px;color:var(--slate);font-size:10.5px;font-weight:500;
-}
-.tab .ic{font-size:16px;line-height:1}
-.tab[aria-current="true"]{color:var(--ink);font-weight:600}
-.tab[aria-current="true"] .ic{transform:translateY(-1px)}
-
-/* now playing */
-.np{
-  background:var(--ink);color:var(--paper);border-radius:var(--r);padding:16px;
-  position:relative;overflow:hidden;
-}
-.np::after{
-  content:"";position:absolute;inset:0;
-  background-image:radial-gradient(circle,#ffffff12 1px,transparent 1.2px);background-size:7px 7px;
-  pointer-events:none;
-}
-.np-head{display:flex;align-items:flex-start;gap:12px;position:relative;z-index:2}
-.art{
-  width:52px;height:52px;flex:0 0 52px;border-radius:8px;
-  background:linear-gradient(145deg,var(--accent),#8f2d1c);
-  display:grid;place-items:center;font-family:var(--f-display);font-weight:700;font-size:15px;color:#fff;
-}
-.np-t{font-family:var(--f-display);font-size:16px;font-weight:600;line-height:1.25}
-.np-s{font-size:12px;color:var(--slate-2);margin-top:3px}
-.np-room{
-  font-family:var(--f-mono);font-size:10px;color:var(--accent);letter-spacing:.08em;
-  text-transform:uppercase;margin-bottom:5px;display:flex;align-items:center;gap:6px;
-}
-.bars{display:inline-flex;gap:2px;align-items:flex-end;height:9px}
-.bars i{width:2px;background:var(--accent);height:3px;border-radius:1px;display:block}
-.is-playing .bars i:nth-child(1){animation:eq .7s ease-in-out infinite}
-.is-playing .bars i:nth-child(2){animation:eq .9s ease-in-out .1s infinite}
-.is-playing .bars i:nth-child(3){animation:eq .6s ease-in-out .2s infinite}
-@keyframes eq{0%,100%{height:3px}50%{height:9px}}
-
-.transport{display:flex;align-items:center;gap:8px;margin-top:14px;position:relative;z-index:2}
-.tbtn{
-  width:34px;height:34px;border-radius:50%;display:grid;place-items:center;
-  background:#ffffff14;color:var(--paper);font-size:13px;transition:.14s;
-}
-.tbtn:hover{background:#ffffff26}
-.tbtn.play{width:44px;height:44px;background:var(--paper);color:var(--ink);font-size:15px}
-.tbtn.play:hover{transform:scale(1.05)}
-.seek{flex:1;height:3px;background:#ffffff26;border-radius:2px;margin:0 6px;overflow:hidden}
-.seek i{display:block;height:100%;background:var(--paper);width:38%;border-radius:2px}
-.np-time{font-family:var(--f-mono);font-size:10px;color:var(--slate-2)}
-
-/* volume ring */
-.ring-wrap{display:flex;align-items:center;gap:18px;margin-top:16px}
-.ring{
-  position:relative;width:120px;height:120px;flex:0 0 120px;touch-action:none;cursor:grab;
-}
-.ring:active{cursor:grabbing}
-.ring svg{transform:rotate(-135deg);display:block}
-.ring-track{fill:none;stroke:var(--grille);stroke-width:9;stroke-linecap:round}
-.ring-fill{fill:none;stroke:var(--ink);stroke-width:9;stroke-linecap:round;transition:stroke-dashoffset .08s linear}
-.ring-knob{
-  position:absolute;width:15px;height:15px;border-radius:50%;background:var(--accent);
-  border:3px solid var(--paper);box-shadow:0 2px 6px #0003;
-  top:50%;left:50%;margin:-7.5px 0 0 -7.5px;pointer-events:none;
-}
-.ring-val{
-  position:absolute;inset:0;display:grid;place-content:center;text-align:center;pointer-events:none;
-}
-.ring-val b{font-family:var(--f-display);font-size:27px;font-weight:700;line-height:1;letter-spacing:-.02em}
-.ring-val span{font-family:var(--f-mono);font-size:9px;color:var(--slate);letter-spacing:.1em;display:block;margin-top:3px}
-.ring-side{flex:1;min-width:0}
-.ring-side h3{font-family:var(--f-display);font-size:13px;font-weight:600;margin-bottom:4px}
-.ring-side p{font-size:11.5px;color:var(--slate);line-height:1.45}
-.ring-hint{font-family:var(--f-mono);font-size:9.5px;color:var(--slate-2);margin-top:8px;letter-spacing:.03em}
-
-/* generic card */
-.card{
-  background:#fff;border:1px solid var(--line);border-radius:var(--r);padding:14px;margin-top:12px;
-}
-.card h3{font-family:var(--f-display);font-size:13px;font-weight:600;margin-bottom:3px}
-.card p{font-size:12px;color:var(--slate);line-height:1.5}
-.eyebrow{
-  font-family:var(--f-mono);font-size:9.5px;letter-spacing:.14em;text-transform:uppercase;
-  color:var(--slate-2);margin:18px 0 8px;display:flex;align-items:center;gap:8px;
-}
-.eyebrow::after{content:"";flex:1;height:1px;background:var(--line)}
-
-/* rooms */
-.rooms{display:grid;gap:9px;grid-template-columns:repeat(auto-fill,minmax(148px,1fr));margin-top:10px}
-.room{
-  border:1px solid var(--line);border-radius:12px;padding:12px;background:#fff;
-  text-align:left;transition:.14s;position:relative;overflow:hidden;
-}
-.room:hover{border-color:#bfbcb6;transform:translateY(-1px)}
-.room.on{border-color:var(--ink);background:var(--ink);color:var(--paper)}
-.room.on .r-sub{color:var(--slate-2)}
-.room.grouped::after{
-  content:"groupée";position:absolute;top:9px;right:9px;font-family:var(--f-mono);
-  font-size:8.5px;letter-spacing:.06em;color:var(--accent);
-}
-.r-name{font-family:var(--f-display);font-size:13.5px;font-weight:600;display:flex;align-items:center;gap:7px}
-.r-sub{font-size:11px;color:var(--slate);margin-top:3px;line-height:1.4}
-.r-meta{font-family:var(--f-mono);font-size:9.5px;color:var(--slate-2);margin-top:7px;letter-spacing:.04em}
-.r-bar{height:3px;background:var(--grille);border-radius:2px;margin-top:8px;overflow:hidden}
-.r-bar i{display:block;height:100%;background:currentColor;opacity:.75;border-radius:2px}
-
-/* sources */
-.src{display:grid;gap:7px;margin-top:10px}
-.srow{
-  display:flex;align-items:center;gap:11px;padding:11px 12px;border:1px solid var(--line);
-  border-radius:11px;background:#fff;text-align:left;width:100%;transition:.13s;
-}
-.srow:hover{border-color:#bfbcb6}
-.srow[disabled]{opacity:.5;cursor:not-allowed}
-.srow .ic{width:30px;height:30px;flex:0 0 30px;border-radius:8px;display:grid;place-items:center;
-  background:var(--grille);font-size:14px}
-.srow b{font-size:13px;font-weight:600;display:block}
-.srow small{font-size:11px;color:var(--slate);display:block;margin-top:1px;line-height:1.35}
-.srow .tag{margin-left:auto;font-family:var(--f-mono);font-size:9px;letter-spacing:.06em;
-  padding:3px 7px;border-radius:5px;background:#eceae6;color:var(--slate);white-space:nowrap}
-.srow .tag.local{background:#e2efe9;color:var(--teal)}
-
-/* system */
-.kv{display:flex;justify-content:space-between;gap:12px;padding:9px 0;border-bottom:1px solid var(--line);font-size:12.5px}
-.kv:last-child{border-bottom:none}
-.kv b{font-family:var(--f-mono);font-size:11.5px;font-weight:500}
-.kv .good{color:var(--ok)}
-.kv .warn{color:var(--amber)}
-.btn{
-  display:inline-flex;align-items:center;gap:7px;padding:9px 15px;border-radius:9px;
-  background:var(--ink);color:var(--paper);font-size:12.5px;font-weight:600;transition:.14s;
-}
-.btn:hover{background:var(--ink-3)}
-.btn.ghost{background:transparent;color:var(--ink);border:1px solid var(--line)}
-.btn.ghost:hover{background:#f0eeea}
-.btn.acc{background:var(--accent)}
-.btn.sm{padding:7px 12px;font-size:11.5px}
-
-.switch{display:flex;align-items:center;gap:11px;padding:11px 0;border-bottom:1px solid var(--line)}
-.switch:last-of-type{border-bottom:none}
-.switch .txt{flex:1;min-width:0}
-.switch b{font-size:12.5px;font-weight:600;display:block}
-.switch small{font-size:11px;color:var(--slate);display:block;margin-top:2px;line-height:1.4}
-.tgl{
-  width:40px;height:23px;border-radius:999px;background:var(--grille);position:relative;
-  flex:0 0 40px;transition:.18s;
-}
-.tgl::after{content:"";position:absolute;width:17px;height:17px;border-radius:50%;background:#fff;
-  top:3px;left:3px;transition:.18s;box-shadow:0 1px 3px #0002}
-.tgl[aria-pressed="true"]{background:var(--ink)}
-.tgl[aria-pressed="true"]::after{left:20px}
-
-.meter{margin-top:10px}
-.meter-row{display:flex;align-items:center;gap:9px;margin-bottom:7px;font-size:11.5px}
-.meter-row .lab{width:132px;flex:0 0 132px;color:var(--slate)}
-.meter-bar{flex:1;height:6px;background:var(--grille);border-radius:3px;overflow:hidden}
-.meter-bar i{display:block;height:100%;border-radius:3px;background:var(--teal);transition:width .5s ease}
-.meter-row b{font-family:var(--f-mono);font-size:10.5px;width:56px;text-align:right}
-
-.parity{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;margin-top:10px}
-.pcell{border:1px solid var(--line);border-radius:9px;padding:8px;text-align:center;background:#fff}
-.pcell b{display:block;font-size:10.5px;font-weight:600}
-.pcell small{display:block;font-family:var(--f-mono);font-size:9px;color:var(--ok);margin-top:3px}
-
-.toast{
-  position:absolute;left:50%;bottom:76px;transform:translateX(-50%) translateY(8px);
-  background:var(--ink);color:var(--paper);font-size:12px;padding:10px 15px;border-radius:10px;
-  box-shadow:0 10px 30px #0003;opacity:0;pointer-events:none;transition:.22s;z-index:40;
-  max-width:84%;text-align:center;line-height:1.4;
-}
-.toast.show{opacity:1;transform:translateX(-50%) translateY(0)}
-
-.legacy .screen{filter:saturate(.72)}
-.legacy-note{
-  background:#f7edd8;border:1px solid #e4d3a8;color:#6b4f0d;border-radius:11px;
-  padding:11px 12px;font-size:11.5px;line-height:1.45;margin-top:12px;
-}
-.spinner{
-  width:15px;height:15px;border:2px solid #ffffff40;border-top-color:var(--paper);
-  border-radius:50%;animation:spin .7s linear infinite;display:inline-block;vertical-align:-2px;
-}
-.spinner.dark{border-color:#00000020;border-top-color:var(--ink)}
-@keyframes spin{to{transform:rotate(360deg)}}
-
-/* ---------- JURY PANEL ---------- */
-.jury{
-  border-left:1px solid #26272c;padding:26px 22px 60px;background:#141518;
-  display:flex;flex-direction:column;gap:0;
-}
-@media(max-width:1080px){.jury{border-left:none;border-top:1px solid #26272c}}
-.j-eyebrow{
-  font-family:var(--f-mono);font-size:9.5px;letter-spacing:.16em;text-transform:uppercase;
-  color:var(--accent);margin-bottom:9px;
-}
-.jury h2{font-family:var(--f-display);font-size:17px;font-weight:700;line-height:1.25;letter-spacing:-.01em}
-.jury .lede{font-size:12.5px;color:var(--slate-2);line-height:1.55;margin-top:8px}
-.j-sec{margin-top:26px;padding-top:20px;border-top:1px solid #26272c}
-.j-sec:first-of-type{border-top:none}
-.j-title{font-family:var(--f-display);font-size:11px;font-weight:600;letter-spacing:.1em;
-  text-transform:uppercase;color:var(--slate-2);margin-bottom:11px}
-
-.hmw{background:var(--accent);color:#fff;border-radius:12px;padding:14px;font-size:13px;
-  line-height:1.45;font-weight:500}
-.hmw small{display:block;font-family:var(--f-mono);font-size:9px;letter-spacing:.12em;
-  text-transform:uppercase;opacity:.75;margin-bottom:6px}
-
-.check{display:flex;gap:10px;align-items:flex-start;padding:9px 0;border-bottom:1px solid #212226}
-.check:last-child{border-bottom:none}
-.box{
-  width:17px;height:17px;flex:0 0 17px;border:1.5px solid #3a3c42;border-radius:5px;
-  display:grid;place-items:center;font-size:10px;color:transparent;margin-top:1px;transition:.2s;
-}
-.check.done .box{background:var(--ok);border-color:var(--ok);color:#fff}
-.check .ct{flex:1;min-width:0}
-.check b{font-size:12px;font-weight:600;display:block;line-height:1.35}
-.check small{font-size:11px;color:var(--slate);display:block;margin-top:3px;line-height:1.42}
-.check .val{font-family:var(--f-mono);font-size:10px;color:var(--slate-2);margin-top:4px;display:block}
-.check.done .val{color:var(--ok)}
-
-.irr{display:flex;gap:9px;align-items:baseline;padding:7px 0;font-size:11.5px;color:var(--slate-2);
-  border-bottom:1px solid #212226;line-height:1.4}
-.irr:last-child{border-bottom:none}
-.irr .w{font-family:var(--f-mono);font-size:10px;color:var(--accent);width:26px;flex:0 0 26px}
-.irr b{color:var(--paper);font-weight:600}
-
-.j-btns{display:flex;flex-wrap:wrap;gap:7px;margin-top:12px}
-.jb{
-  padding:8px 12px;border:1px solid #313337;border-radius:9px;font-size:11.5px;
-  color:var(--slate-2);transition:.14s;
-}
-.jb:hover{border-color:#53555b;color:var(--paper)}
-.jb[aria-pressed="true"]{background:var(--paper);color:var(--ink);border-color:var(--paper);font-weight:600}
-
-.stat-grid{display:grid;grid-template-columns:1fr 1fr;gap:9px;margin-top:11px}
-.stat{border:1px solid #26272c;border-radius:10px;padding:11px}
-.stat b{font-family:var(--f-display);font-size:19px;font-weight:700;display:block;letter-spacing:-.02em}
-.stat small{font-size:10px;color:var(--slate);display:block;margin-top:3px;line-height:1.35}
-.stat .old{font-family:var(--f-mono);font-size:9.5px;color:var(--slate-2);display:block;margin-top:5px;
-  text-decoration:line-through;opacity:.8}
-
-.foot{
-  padding:22px;border-top:1px solid #26272c;font-size:11px;color:var(--slate);
-  display:flex;flex-wrap:wrap;gap:14px 26px;align-items:center;background:#0f1012;
-}
-.foot b{color:var(--slate-2);font-weight:500}
-.foot .sep{width:1px;height:14px;background:#2a2c31}
 </style>
 </head>
 <body>
 
-<div class="rail">
-  <div class="brand">Agence&nbsp;RESONANCE <em>×</em> <b>SONOS&nbsp;FLOW</b></div>
-  <div class="rail-meta">Prototype interactif · <span id="platformLabel">iPhone</span> · v1.0</div>
+<div class="bar">
+  <div class="brand"><div class="mk"></div><div><b>RADAR</b><small>Orchestration des revenus</small></div></div>
+  <nav class="tabs" id="tabs">
+    <button class="on" data-v="fo"><span class="dot d-fo"></span>Front-office client</button>
+    <button data-v="bo"><span class="dot d-bo"></span>Back-office fabricant</button>
+    <button data-v="ar"><span class="dot d-ar"></span>Architecture &amp; risques</button>
+  </nav>
+  <div class="ctx" id="ctx"></div>
 </div>
 
-<nav class="devices" id="devices" aria-label="Choisir la plateforme"></nav>
+<div class="aiband" id="aiband"></div>
+<div style="background:#FBF3E2;border-bottom:1px solid #E3D2AC;padding:5px 18px;font-size:10.5px;color:#8A6212"><b>Prototype de démonstration.</b> Données fictives construites pour l’illustration, à partir de textes réglementaires réels. Mémoire de Master 2 — Digital Marketing &amp; Business, septembre 2026.</div>
 
-<div class="wrap">
-  <section class="stage" id="stage">
-    <div class="holder" id="holder"><div class="device" id="device"><div class="screen" id="screen"></div></div></div>
-    <div class="stage-foot"><span class="frame-hint" id="frameHint">iOS · iPhone · 393 × 852</span><span id="offlineBanner"></span></div>
-  </section>
-
-  <aside class="jury">
-    <div class="j-eyebrow">Prototype finalisé · Mission Design Thinking</div>
-    <h2>Une seule expérience.<br>Six plateformes.<br>Zéro apprentissage.</h2>
-    <p class="lede">Ce prototype est jouable. Changez de plateforme dans la barre du haut : c'est le même produit, la même grammaire, adaptée à chaque posture d'usage. Les quatre tests ci-dessous se cochent quand vous les réalisez vous-même.</p>
-
-    <div class="j-sec">
-      <div class="j-title">La question de départ</div>
-      <div class="hmw">
-        <small>How Might We</small>
-        Comment pourrions-nous garantir un accès instantané, fiable et sans jargon à toute la musique de la maison — sur tous les écrans, même sans internet — tout en rendant l'utilisateur acteur de l'amélioration du produit&nbsp;?
-      </div>
-    </div>
-
-    <div class="j-sec">
-      <div class="j-title">Protocole de test — 90 secondes</div>
-      <div id="checks"></div>
-    </div>
-
-    <div class="j-sec">
-      <div class="j-title">Mesuré pendant votre test</div>
-      <div class="stat-grid">
-        <div class="stat"><b id="statTtfp">—</b><small>Ouverture + réponse au premier appui, mesurées dans votre navigateur</small><span class="old">4 200 ms mesurés sur l'app de 2024</span></div>
-        <div class="stat"><b id="statFound">6 / 6</b><small>Enceintes trouvées au premier essai</small><span class="old">87 % en 2024</span></div>
-      </div>
-    </div>
-
-    <div class="j-sec">
-      <div class="j-title">Les 5 irritants adressés</div>
-      <div class="irr"><span class="w">38 %</span><div><b>Enceintes introuvables</b> — corrigé par le moteur local et l'onglet Maison.</div></div>
-      <div class="irr"><span class="w">24 %</span><div><b>Lenteur au lancement</b> — corrigé par la reprise instantanée mesurée à l'écran.</div></div>
-      <div class="irr"><span class="w">14 %</span><div><b>Volume imprécis</b> — corrigé par la molette circulaire et le volume de groupe.</div></div>
-      <div class="irr"><span class="w">12 %</span><div><b>Jargon technique</b> — corrigé par un vocabulaire d'usage, testable via le comparateur.</div></div>
-      <div class="irr"><span class="w">12 %</span><div><b>Disparité entre plateformes</b> — corrigée par un design system unique, vérifiable en changeant d'appareil.</div></div>
-    </div>
-
-    <div class="j-sec">
-      <div class="j-title">Scénarios de démonstration</div>
-      <div class="j-btns">
-        <button class="jb" id="btnOffline" aria-pressed="false">Couper internet</button>
-        <button class="jb" id="btnLegacy" aria-pressed="false">Repasser à l'app 2024</button>
-        <button class="jb" id="btnReset">Réinitialiser le test</button>
-      </div>
-      <p class="lede" style="margin-top:12px">« Repasser à l'app 2024 » n'est pas une démonstration&nbsp;: c'est une promesse produit. Chaque changement d'interface est proposé en option et reste réversible en un geste. C'est exactement ce qui a manqué en mai&nbsp;2024.</p>
-    </div>
-  </aside>
+<div class="shell">
+  <nav class="rail" id="rail"></nav>
+  <main id="stage"></main>
 </div>
 
-<footer class="foot">
-  <b>SONOS FLOW</b> — prototype dynamique, réponse à l'appel d'offres Sonos.
-  <span class="sep"></span>
-  <span>Agence RESONANCE · EFAP MBA DMB 5A · Rattrapage Project Management</span>
-  <span class="sep"></span>
-  <span>Aucune donnée collectée · fonctionne hors ligne une fois la page chargée</span>
-</footer>
+<div class="ctrl" id="ctrl">
+  <span class="sp">ÉCRAN <b id="stepNo">1</b>/9</span>
+  <span class="nm" id="stepNm"></span>
+  <div class="prog" id="prog"></div>
+  <button id="prev">‹ Précédent</button>
+  <button id="next" class="go">Suivant ›</button>
+</div>
 
 <script>
-(function(){
 "use strict";
+(function(){
 
-/* ---------------- DATA ---------------- */
-var PLATFORMS = [
-  {id:"iphone",   label:"iPhone",          os:"iOS 18",       w:393,  h:852,  kind:"phone",  frame:"ios"},
-  {id:"android",  label:"Android Phone",   os:"Android 15",   w:412,  h:892,  kind:"phone",  frame:"android"},
-  {id:"ipad",     label:"iPad",            os:"iPadOS 18",    w:1024, h:768,  kind:"tablet", frame:"ios"},
-  {id:"tab",      label:"Android Tablet",  os:"Android 15",   w:1000, h:700,  kind:"tablet", frame:"android"},
-  {id:"mac",      label:"macOS",           os:"macOS 15",     w:1180, h:740,  kind:"desk",   frame:"mac"},
-  {id:"win",      label:"Windows",         os:"Windows 11",   w:1180, h:740,  kind:"desk",   frame:"win"}
-];
+/* ================= DONNÉES ================= */
+var AUJ=new Date(2026,7,7);
+function jours(d){return Math.round((d-AUJ)/864e5);}
+function eur(n){return n.toLocaleString("fr-FR")+" €";}
+var D_OMNI=new Date(2026,10,1), D_EUDR=new Date(2026,11,30), D_MICR=new Date(2027,9,17);
 
-var ROOMS = [
-  {id:"salon",   name:"Salon",        speaker:"Era 300",  vol:34, track:"Kind of Blue", artist:"Miles Davis"},
-  {id:"cuisine", name:"Cuisine",      speaker:"Move 2",   vol:52, track:"FIP",          artist:"Radio"},
-  {id:"chambre", name:"Chambre",      speaker:"One SL",   vol:18, track:"Nocturnes",    artist:"Chopin"},
-  {id:"bureau",  name:"Bureau",       speaker:"Five",     vol:41, track:"Ambient 1",    artist:"Brian Eno"},
-  {id:"bain",    name:"Salle de bain",speaker:"Roam 2",   vol:60, track:"Franceinfo",   artist:"Radio"},
-  {id:"terrasse",name:"Terrasse",     speaker:"Beam",     vol:28, track:"Blue Note 80", artist:"Compilation"}
-];
+var REFS=[
+ {r:"SOLARIS DHB-100",i:"Diethylamino Hydroxybenzoyl Hexyl Benzoate",c:"302776-68-7",f:"Filtre UV organique",s:"r",ca:44200,kg:180,tx:"Règl. (UE) 2026/909",art:"Annexe VI, entrée 28",jo:"28.04.2026",ech:"01.11.2026",nat:"Concentration maximale abaissée de 10,0 % à 6,0 %",alt:3},
+ {r:"LUBRISOL BS-40",i:"Benzyl Salicylate",c:"118-58-1",f:"Allergène de parfum",s:"r",ca:38400,kg:95,tx:"Règl. (UE) 2026/909",art:"Annexe III",jo:"28.04.2026",ech:"01.11.2026",nat:"Seuil d’étiquetage abaissé",alt:2},
+ {r:"CITRALINE N",i:"Citral",c:"5392-40-5",f:"Allergène de parfum",s:"r",ca:9800,kg:28,tx:"Règl. (UE) 2026/909",art:"Annexe III",jo:"28.04.2026",ech:"01.11.2026",nat:"Restriction de concentration",alt:1},
+ {r:"POLYTEX RS-22",i:"Acrylates Copolymer",c:"25133-97-5",f:"Modificateur de rhéologie",s:"o",ca:27600,kg:640,tx:"Règl. (UE) 2023/2055",art:"Annexe XVII, entrée 78",jo:"27.09.2023",ech:"17.10.2027",nat:"Microplastiques — produits à rincer",alt:2},
+ {r:"EMULGIN PK-60",i:"Cetearyl Alcohol (dérivé de palme)",c:"67762-27-0",f:"Émulsifiant",s:"o",ca:21300,kg:920,tx:"Règl. (UE) 2023/1115",art:"modifié par 2025/2650",jo:"19.12.2025",ech:"30.12.2026",nat:"Déforestation — diligence raisonnée",alt:1},
+ {r:"GLYCOSURF PL-9",i:"Coco-Glucoside (dérivé de palme)",c:"141464-42-8",f:"Tensioactif",s:"o",ca:16900,kg:780,tx:"Règl. (UE) 2023/1115",art:"modifié par 2025/2650",jo:"19.12.2025",ech:"30.12.2026",nat:"Déforestation — diligence raisonnée",alt:1},
+ {r:"ZINCARE PCA",i:"Zinc PCA",c:"15454-75-8",f:"Actif séborégulateur",s:"o",ca:5400,kg:34,tx:"Règl. (UE) 2026/909",art:"Annexe III",jo:"28.04.2026",ech:"01.05.2027",nat:"Sels de zinc solubles — condition d’emploi",alt:0},
+ {r:"HYALUROVIT LM",i:"Sodium Hyaluronate",c:"9067-32-7",f:"Actif hydratant",s:"v",ca:12700,kg:12},
+ {r:"NIACIVIT B3",i:"Niacinamide",c:"98-92-0",f:"Actif éclaircissant",s:"v",ca:8900,kg:64},
+ {r:"GLYCERIN VEG-99",i:"Glycerin",c:"56-81-5",f:"Humectant",s:"v",ca:6200,kg:1450},
+ {r:"CAPRYLIC MCT-8",i:"Caprylic/Capric Triglyceride",c:"65381-09-1",f:"Émollient",s:"v",ca:5100,kg:410},
+ {r:"TOCOPHERAL E",i:"Tocopheryl Acetate",c:"7695-91-2",f:"Antioxydant",s:"v",ca:4300,kg:26},
+ {r:"XANTHAGEL 80",i:"Xanthan Gum",c:"11138-66-2",f:"Épaississant",s:"v",ca:3100,kg:88},
+ {r:"PANTHENOVIT D",i:"Panthenol",c:"81-13-0",f:"Apaisant",s:"v",ca:2700,kg:31}];
+var CIBLE=REFS[0];
 
-var SOURCES = [
-  {id:"files",  ic:"♪", name:"Vos fichiers",        desc:"Le disque de la maison — 12 480 titres",  local:true,  legacy:"Bibliothèque musicale (partage SMB/NAS)"},
-  {id:"radio",  ic:"◉", name:"Radio",               desc:"FIP, France Musique, Nova…",              local:true,  legacy:"Service de flux TuneIn"},
-  {id:"vinyl",  ic:"◍", name:"Platine",             desc:"Branchée sur l'enceinte du Salon",        local:true,  legacy:"Entrée ligne analogique (Line-In)"},
-  {id:"spotify",ic:"◐", name:"Spotify",             desc:"Votre compte, vos playlists",             local:false, legacy:"Service partenaire tiers (OAuth)"},
-  {id:"deezer", ic:"◑", name:"Deezer",              desc:"Votre compte, vos playlists",             local:false, legacy:"Service partenaire tiers (OAuth)"},
-  {id:"apple",  ic:"◒", name:"Apple Music",         desc:"Votre compte, vos playlists",             local:false, legacy:"Service partenaire tiers (OAuth)"}
-];
+var ALTS=[
+ {r:"SOLARIS TSD-70",i:"Bis-Ethylhexyloxyphenol Methoxyphenyl Triazine",c:"187393-00-6",
+  ue:"Autorisé — annexe VI, 10 %",uk:"Autorisé",us:"Non listé (FDA)",cn:"Autorisé",
+  perf:"SPF +4 % à dosage égal",taux:"1:1",form:"pH −0,3 · viscosité stable",
+  orig:"Origine naturelle 0,00 (ISO 16128)",eudr:"Hors périmètre",pcf:"6,4 kg CO₂e/kg",
+  dispo:"Stock — 48 h — 25 kg mini",prix:"Indice 100",
+  lim:"Sans effet sur la lumière bleue. Non listé aux États-Unis : bloque l’export américain."},
+ {r:"SOLARIS ZNO-25",i:"Zinc Oxide non nano, enrobé silice",c:"1314-13-2",
+  ue:"Autorisé — annexe VI, 25 %",uk:"Autorisé",us:"Autorisé (OTC)",cn:"Autorisé",
+  perf:"SPF −6 % à dosage égal",taux:"1:1,4",form:"viscosité +12 % · dispersion à froid",
+  orig:"Origine naturelle 1,00 (minérale)",eudr:"Hors périmètre",pcf:"3,1 kg CO₂e/kg",
+  dispo:"Stock — 48 h — 25 kg mini",prix:"Indice 143",
+  lim:"Voile blanc au-delà de 8 %. Surdosage 1:1,4 : coût matière formule +31 %."},
+ {r:"SOLARIS BMD-45",i:"Butyl Methoxydibenzoylmethane",c:"70356-09-1",
+  ue:"Autorisé — annexe VI, 5 %",uk:"Autorisé",us:"Autorisé (OTC)",cn:"Autorisé",
+  perf:"SPF −11 % à dosage égal",taux:"1:1,2",form:"photostabilisant obligatoire",
+  orig:"Origine naturelle 0,00 (ISO 16128)",eudr:"Hors périmètre",pcf:"7,9 kg CO₂e/kg",
+  dispo:"Sur commande — 12 jours",prix:"Indice 78",
+  lim:"Photo-instable seul : impose un stabilisant non inclus dans le prix indiqué."}];
 
-var CHECKS = [
-  {id:"play",   t:"Lancez la musique",         d:"Appuyez sur Reprendre dès l'ouverture : la reprise est déjà chargée, rien à chercher.", c:"CA-01 · TTFP P95 &lt; 500 ms"},
-  {id:"rooms",  t:"Ouvrez Maison",             d:"Les six enceintes doivent apparaître, avec ce qu'elles jouent, sans recherche.",    c:"CA-02 · 6/6 enceintes au 1er essai"},
-  {id:"vol",    t:"Tournez la molette",        d:"Réglez le volume au doigt ou à la souris. Groupez deux pièces et recommencez.",     c:"CA-03 · Volume au pas de 1, groupe inclus"},
-  {id:"offline",t:"Coupez internet",           d:"Utilisez le bouton ci-dessous. Vos fichiers, la radio locale et la platine continuent.", c:"CA-04 · Lecture locale sans réseau"},
-  {id:"switch", t:"Changez de plateforme",     d:"Passez du téléphone à l'ordinateur : mêmes noms, mêmes gestes, mêmes fonctions.",  c:"CA-05 · Parité stricte 6 plateformes"}
-];
+var CRIT=[["Statut Union européenne","ue"],["Royaume-Uni","uk"],["États-Unis","us"],["Chine","cn"],
+ ["Performance comparée","perf"],["Taux de substitution","taux"],["Impact formule","form"],
+ ["Origine et certifications","orig"],["Déforestation (EUDR)","eudr"],["Empreinte carbone","pcf"],
+ ["Disponibilité","dispo"],["Prix indicatif","prix"]];
 
-/* ---------------- STATE ---------------- */
-var S = {
-  platform:"iphone",
-  tab:"ecouter",
-  playing:false,
-  activeRoom:"salon",
-  grouped:{},
-  source:"files",
-  offline:false,
-  legacy:false,
-  optin:true,
-  volumes:{},
-  ttfp:null,
-  boot:0,
-  t0:performance.now(),
-  done:{},
-  diag:null,
-  diagRunning:false,
-  toast:""
+var CLAIMS=[
+ {n:"92 % d’origine naturelle (ISO 16128)",v:["ko","ok","ko"],
+  d:["Recalcul à 89,4 % — l’allégation imprimée sur l’étui n’est plus exacte.","Recalcul à 92,1 % — allégation maintenue, aucune reprise d’emballage.","Recalcul à 89,4 % — l’allégation imprimée sur l’étui n’est plus exacte."],
+  doc:["Note de recalcul ISO 16128","Attestation de contribution ISO 16128","Note de recalcul ISO 16128"]},
+ {n:"Protection très haute — SPF 50+",v:["ok","cond","cond"],
+  d:["Maintenue — gain de 4 % sur l’indice simulé.","Sous condition — surdosage 1:1,4 requis.","Sous condition — photostabilisant obligatoire."],
+  doc:["Rapport de simulation SPF","Note d’ajustement de dosage","Note d’ajustement de formule"]},
+ {n:"Sans silicones",v:["ok","ok","ok"],
+  d:["Aucun effet.","Aucun effet.","Aucun effet."],
+  doc:["Déclaration de composition","Déclaration de composition","Déclaration de composition"]},
+ {n:"Formule respectueuse du milieu marin",v:["cond","ok","ko"],
+  d:["Sous condition — profil partiel, justificatif à produire.","Maintenue — profil minéral documenté.","Compromise — allégation non défendable."],
+  doc:["Fiche d’impact environnemental","Fiche d’impact environnemental","—"]},
+ {n:"Non testé sur les animaux",v:["ok","ok","ok"],
+  d:["Aucun effet.","Aucun effet.","Aucun effet."],
+  doc:["Déclaration fournisseur","Déclaration fournisseur","Déclaration fournisseur"]}];
+
+var DOSSIER=["Contexte réglementaire — référence et date du texte","Référence remplacée et exposition constatée",
+ "Alternative retenue et justification","Comparaison de performance",
+ "Statut réglementaire multi-régions à la date d’extraction","Données de durabilité — empreinte et indices d’origine",
+ "Effet sur les allégations déclarées","Sources consultées et dates de publication"];
+
+var KIT=[
+ {t:"Argumentaire en langage courant",w:"Marketing produit",
+  o:"À partir du 1er novembre 2026, une règle européenne abaisse la teneur autorisée d’un filtre solaire que nous utilisions. Nous l’avons remplacé par un filtre minéral. La protection reste SPF 50+ et notre indice d’origine naturelle passe de 92 % à 92,1 %.",warn:false},
+ {t:"Comparatif avant et après",w:"Marketing produit",
+  o:"Ce qui change dans la liste INCI : Diethylamino Hydroxybenzoyl Hexyl Benzoate → Zinc Oxide. Ce qui ne change pas : SPF 50+, absence de silicones, non testé sur les animaux. Ce qui s’améliore : empreinte carbone du filtre divisée par deux (6,4 → 3,1 kg CO₂e/kg), profil minéral documenté.",warn:false},
+ {t:"Fiche questions-réponses",w:"Service consommateur",
+  o:"« Pourquoi la formule a-t-elle changé ? » — Une évolution réglementaire européenne, applicable au 1er novembre 2026. · « Est-ce moins efficace ? » — Non, la protection reste SPF 50+, mesurée. · « Y a-t-il un voile blanc ? » — Léger, lié au filtre minéral. · Cinq autres questions fournies.",warn:false},
+ {t:"Éléments de preuve mobilisables",w:"Marketing et juridique",
+  o:"Indice d’origine naturelle recalculé : 92,1 % (ISO 16128). Empreinte carbone comparée : 3,1 contre 6,4 kg CO₂e/kg. Certifications conservées : végane, non testé sur les animaux. Attestation de contribution de l’ingrédient jointe.",warn:false},
+ {t:"Formulations à ne pas employer",w:"Juridique",
+  o:"Ne plus écrire « filtres nouvelle génération » : le filtre retenu est minéral et ancien. Ne plus écrire « formule inchangée depuis 2019 ». Ne plus revendiquer « invisible à l’application » : voile blanc perceptible au-delà de 8 %. Motif : règl. (UE) 2026/909, annexe VI, entrée 28.",warn:true}];
+
+/* ---------- écrans front-office ---------- */
+var FO=[
+ {id:"f1",nav:"Exposition",t:"Tableau de bord d’exposition"},
+ {id:"f2",nav:"Fiche d’alerte",t:"Alerte — SOLARIS DHB-100"},
+ {id:"f3",nav:"Audit de portefeuille",t:"Audit — 14 références achetées"},
+ {id:"f4",nav:"Comparateur",t:"Comparateur d’alternatives"},
+ {id:"f5",nav:"Impact allégations",t:"Effet sur vos allégations"},
+ {id:"f6",nav:"Dossier réglementaire",t:"Dossier de substitution"},
+ {id:"f7",nav:"Kit B2B2C",t:"Kit de communication consommateur"},
+ {id:"f8",nav:"Passage à l’acte",t:"Échantillon et suite commerciale"}];
+
+var BO=[
+ {id:"b1",nav:"Signaux et pipeline",t:"Vue commerciale"},
+ {id:"b2",nav:"Intentions agrégées",t:"Vue marketing — données d’intention"},
+ {id:"b3",nav:"Orientation R&D",t:"Vue R&D — demande non satisfaite"},
+ {id:"b4",nav:"Chaîne de validation",t:"Vue réglementaire — blocs pré-validés"},
+ {id:"b5",nav:"Console de pilotage",t:"Indicateurs et dérives"}];
+
+var AR=[
+ {id:"a1",nav:"Cinq couches",t:"Architecture en cinq couches"},
+ {id:"a2",nav:"Blocs pré-validés",t:"Absence de risque d’hallucination"},
+ {id:"a3",nav:"Budget de traitement",t:"Six leviers de maîtrise du coût"},
+ {id:"a4",nav:"Conformité légale",t:"AI Act, RGPD, accessibilité, sécurité"}];
+
+/* ================= ÉTAT ================= */
+var vue="fo", idx=0, altSel=1, dossierFait=false, cmdFaite=false, filtre="all";
+function $(s){return document.querySelector(s);}
+function liste(){ return vue==="fo"?FO:(vue==="bo"?BO:AR); }
+
+/* ================= COMPOSANTS ================= */
+function reglette(titre,date,j,total){
+  var pct=Math.max(0,Math.min(100,(1-j/total)*100));
+  var cls=j<=90?"crit":(j<=180?"warn":"");
+  return '<div class="reg '+cls+'"><div class="rh"><div><div class="lab">Échéance réglementaire</div>'
+   +'<div class="dt">'+date+'</div><div style="font-size:10.5px;color:var(--acier);margin-top:3px">'+titre+'</div></div>'
+   +'<div class="j">'+j+'<span>JOURS</span></div></div>'
+   +'<div class="sc"><div class="rule"><div class="tk"></div><div class="zn"></div><div class="fl" data-w="'+pct.toFixed(1)+'"></div></div>'
+   +'<div class="nw" data-l="'+pct.toFixed(1)+'"></div>'
+   +'<div class="mk2"><span>−12 mois</span><span>−6</span><span>−3</span><span>−90 j</span><span>0</span></div></div></div>';
+}
+function jauge(titre,val,seuil,max,unite,valLab,seuilLab){
+  var pv=val/max*100, ps=seuil/max*100;
+  return '<div class="jauge"><div class="jh"><div class="jt">'+titre+'</div>'
+   +'<div class="jv" style="color:'+(val>seuil?"var(--rouge)":"var(--vert)")+'">'+valLab+'</div></div>'
+   +'<div class="track"><div class="grad"></div><div class="ok" style="width:'+ps.toFixed(1)+'%"></div>'
+   +'<div class="over" style="left:'+ps.toFixed(1)+'%;width:'+Math.max(0,pv-ps).toFixed(1)+'%"></div>'
+   +'<div class="seuil" style="left:'+ps.toFixed(1)+'%"></div>'
+   +'<div class="val" style="left:'+pv.toFixed(1)+'%"></div></div>'
+   +'<div class="lg"><span>0</span><span>seuil réglementaire '+seuilLab+'</span><span>'+max+' '+unite+'</span></div></div>';
+}
+function molecule(mode){
+  var rot = mode==="3d" ? ' class="rot"' : '';
+  return '<div class="mol"><svg viewBox="0 0 260 130" role="img" aria-label="Structure moléculaire simplifiée">'
+   +'<g'+rot+' transform="translate(130,65)">'
+   +'<polygon points="-58,0 -44,-24 -16,-24 -2,0 -16,24 -44,24" fill="none" stroke="#5D6E80" stroke-width="1.6"/>'
+   +'<polygon points="2,0 16,-24 44,-24 58,0 44,24 16,24" fill="none" stroke="#5D6E80" stroke-width="1.6"/>'
+   +'<line x1="-2" y1="0" x2="2" y2="0" stroke="#5D6E80" stroke-width="1.6"/>'
+   +'<circle cx="-44" cy="-24" r="9" class="grp"/><text x="-44" y="-21" font-size="8" text-anchor="middle" fill="#A32D24" font-family="ui-monospace,monospace">OH</text>'
+   +'<circle cx="58" cy="0" r="9" fill="#EBF2F9" stroke="#1F5C9E" stroke-width="1.3"/><text x="58" y="3" font-size="8" text-anchor="middle" fill="#1F5C9E" font-family="ui-monospace,monospace">N</text>'
+   +'<line x1="-16" y1="24" x2="-16" y2="44" stroke="#5D6E80" stroke-width="1.6"/>'
+   +'<circle cx="-16" cy="48" r="8" fill="#fff" stroke="#5D6E80" stroke-width="1.3"/><text x="-16" y="51" font-size="7.5" text-anchor="middle" fill="#5D6E80" font-family="ui-monospace,monospace">O</text>'
+   +'</g></svg>'
+   +'<div class="cap">C24H31NO3 · groupe hydroxybenzoyle visé par la restriction</div>'
+   +'<div class="molbtn"><button data-mol="2d" class="'+(mode==="2d"?"on":"")+'">2D</button><button data-mol="3d" class="'+(mode==="3d"?"on":"")+'">3D</button></div></div>';
+}
+var molMode="2d";
+function anim(){
+  requestAnimationFrame(function(){
+    var f=document.querySelectorAll(".sc .fl"),n=document.querySelectorAll(".sc .nw"),b=document.querySelectorAll(".bar2"),i;
+    for(i=0;i<f.length;i++) f[i].style.width=f[i].getAttribute("data-w")+"%";
+    for(i=0;i<n.length;i++) n[i].style.left=n[i].getAttribute("data-l")+"%";
+    for(i=0;i<b.length;i++) b[i].style.width=b[i].getAttribute("data-w")+"%";
+  });
+}
+function tagFor(s){ return s==="r"?'<span class="tag t-r">Bloquant</span>':(s==="o"?'<span class="tag t-o">À surveiller</span>':'<span class="tag t-v">Conforme</span>'); }
+
+/* ================= ÉCRANS FRONT-OFFICE ================= */
+var E={};
+
+E.f1=function(){
+  var r=[],o=[],v=[],i;
+  for(i=0;i<REFS.length;i++){ if(REFS[i].s==="r")r.push(REFS[i]); else if(REFS[i].s==="o")o.push(REFS[i]); else v.push(REFS[i]); }
+  function som(a){var t=0,k;for(k=0;k<a.length;k++)t+=a[k].ca;return t;}
+  var L=[["Règl. (UE) 2026/909","Deuxième acte omnibus","28.04.2026","Allergènes de parfum, filtres UV, sels de zinc",4,"t-r"],
+         ["Règl. (UE) 2025/2650","Modifie 2023/1115 — déforestation","19.12.2025","Application au 30.12.2026, diligence raisonnée",2,"t-o"],
+         ["Règl. (UE) 2023/2055","Microplastiques — entrée 78 REACH","27.09.2023","Produits à rincer — échéance 17.10.2027",1,"t-o"]];
+  var tr="",k;
+  for(k=0;k<L.length;k++) tr+='<tr class="cl" data-go="1"><td><span class="ref">'+L[k][0]+'</span><span class="inci">'+L[k][1]+'</span></td>'
+   +'<td class="mono" style="font-size:11.5px">'+L[k][2]+'</td><td style="font-size:12px">'+L[k][3]+'</td>'
+   +'<td class="num"><span class="tag '+L[k][5]+'">'+L[k][4]+' réf.</span></td></tr>';
+  return '<div class="eyebrow">Compte C-40218 · dernière connexion 12.07.2026</div><h1>Exposition réglementaire</h1>'
+   +'<p class="lede">Trois références bloquantes, quatre à surveiller. Calcul sur vos commandes des douze derniers mois. Classement par gravité multipliée par le volume acheté.</p>'
+   +'<div class="stats"><button class="st r" data-go="2"><div class="k">'+r.length+'</div><div class="l">Bloquantes</div><div class="d">'+eur(som(r))+' d’achat annuel</div></button>'
+   +'<button class="st o" data-go="2"><div class="k">'+o.length+'</div><div class="l">À surveiller</div><div class="d">'+eur(som(o))+' d’achat annuel</div></button>'
+   +'<button class="st v" data-go="2"><div class="k">'+v.length+'</div><div class="l">Conformes</div><div class="d">Aucune action requise</div></button></div>'
+   +'<div class="grid g3">'+reglette("Omnibus 2 — (UE) 2026/909","01.11.2026",jours(D_OMNI),365)
+   +reglette("Déforestation — (UE) 2023/1115","30.12.2026",jours(D_EUDR),365)
+   +reglette("Microplastiques — (UE) 2023/2055","17.10.2027",jours(D_MICR),730)+'</div>'
+   +'<div class="card"><header><h2>Textes publiés depuis votre dernière connexion</h2></header>'
+   +'<table><thead><tr><th>Texte</th><th>Publication</th><th>Objet</th><th style="text-align:right">Vos références</th></tr></thead><tbody>'+tr+'</tbody></table></div>'
+   +'<div class="card" style="background:var(--papier)"><div class="body" style="font-size:11.5px;color:var(--acier);padding:11px 14px">'
+   +'<b style="color:var(--encre)">Portée de l’analyse.</b> RADAR analyse les références que vous achetez chez nous. Il n’a pas accès à vos formules. La décision de mise sur le marché relève de votre responsabilité au sens du règlement (CE) n° 1223/2009.</div></div>';
 };
-ROOMS.forEach(function(r){ S.volumes[r.id] = r.vol; });
 
-function P(){ for(var i=0;i<PLATFORMS.length;i++){ if(PLATFORMS[i].id===S.platform) return PLATFORMS[i]; } return PLATFORMS[0]; }
-function room(id){ for(var i=0;i<ROOMS.length;i++){ if(ROOMS[i].id===id) return ROOMS[i]; } return ROOMS[0]; }
-function source(id){ for(var i=0;i<SOURCES.length;i++){ if(SOURCES[i].id===id) return SOURCES[i]; } return SOURCES[0]; }
-function esc(s){ return String(s).replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;"); }
-function groupCount(){ var n=0; for(var k in S.grouped){ if(S.grouped[k]) n++; } return n; }
+E.f2=function(){
+  var r=CIBLE;
+  return '<div class="eyebrow">Alerte de score élevé · émise le 29.04.2026 · responsable de compte notifié simultanément</div>'
+   +'<h1>'+r.r+'</h1><p class="lede">Votre référence la plus exposée : '+eur(r.ca)+' sur douze mois, soit 23,7 % de votre volume chez nous.</p>'
+   +'<div class="grid g2" style="margin-top:16px">'
+   +'<div class="card"><header><h2>Identification</h2></header><div class="body"><table class="kv"><tbody>'
+   +'<tr><td>Référence</td><td><span class="ref">'+r.r+'</span></td></tr><tr><td>Nom INCI</td><td>'+r.i+'</td></tr>'
+   +'<tr><td>Numéro CAS</td><td class="mono">'+r.c+'</td></tr><tr><td>Famille</td><td>'+r.f+'</td></tr>'
+   +'<tr><td>Acheté sur 12 mois</td><td class="mono" style="font-weight:600">'+eur(r.ca)+'</td></tr>'
+   +'<tr><td>Dernière commande</td><td class="mono">02.06.2026 — 180 kg</td></tr></tbody></table></div></div>'
+   +'<div>'+molecule(molMode)+'</div></div>'
+   +'<div class="card"><header><h2>Nature de la restriction</h2><span class="stamp">'+r.tx+' <em>·</em> '+r.art+' <em>·</em> JO '+r.jo+'</span></header><div class="body">'
+   +'<p style="font-size:13.5px;line-height:1.65">La concentration maximale autorisée passe de <b class="mono">10,0 %</b> à <b class="mono">6,0 %</b> dans les produits sans rinçage. Les produits mis sur le marché après le <b class="mono">1er novembre 2026</b> doivent respecter le nouveau seuil. <b>Aucune période transitoire.</b></p>'
+   +'<details style="margin-top:12px"><summary style="cursor:pointer;font-size:12px;color:var(--bleu);font-weight:600">Afficher le texte d’origine</summary>'
+   +'<blockquote style="margin-top:9px;padding:11px 14px;background:var(--papier);border-left:3px solid var(--trait);font-size:11.5px;font-family:var(--mono);line-height:1.7">« À l’annexe VI du règlement (CE) n° 1223/2009, l’entrée 28 est remplacée par le texte suivant : […] concentration maximale dans les préparations prêtes à l’emploi : 6 % […] applicable à compter du 1er novembre 2026. »</blockquote></details>'
+   +'<p style="margin-top:11px;font-size:11px;color:var(--acier2)">Bloc extrait le 28.04.2026, relu et signé par les affaires réglementaires le 29.04.2026 avant diffusion.</p></div></div>'
+   +jauge("Concentration formulée face au seuil",8.4,6.0,12,"%","8,4 %","6,0 %")
+   +reglette("Entrée en application","01.11.2026",jours(D_OMNI),365)
+   +'<div class="row"><button class="btn acc" data-go="3">Voir les 3 alternatives</button><button class="btn" data-go="2">Auditer mon portefeuille</button><button class="btn" data-act="1">Contacter un expert</button></div>';
+};
 
-function mark(id){
-  if(S.done[id]) return;
-  S.done[id]=true;
-  renderChecks();
-}
-
-var toastTimer=null;
-function toast(msg){
-  S.toast=msg;
-  var el=document.getElementById("toast");
-  if(!el) return;
-  el.textContent=msg; el.className="toast show";
-  clearTimeout(toastTimer);
-  toastTimer=setTimeout(function(){ el.className="toast"; S.toast=""; },2600);
-}
-
-/* ---------------- COPY (nouveau vs 2024) ---------------- */
-function L(key){
-  var neo={
-    ecouter:"Écouter", maison:"Maison", systeme:"Système",
-    resume:"Reprendre", pause:"Mettre en pause",
-    rooms:"Vos pièces", roomsSub:"Tout ce qui joue chez vous, sur un seul écran.",
-    volTitle:"Volume du Salon", srcTitle:"Où prendre la musique",
-    health:"État du système", group:"Grouper", ungroup:"Dégrouper"
-  };
-  var old={
-    ecouter:"Now Playing", maison:"System", systeme:"Settings",
-    resume:"Resume playback", pause:"Suspend stream",
-    rooms:"Zones & Groups", roomsSub:"Zone player topology · SonosNet mesh.",
-    volTitle:"Zone volume (Salon)", srcTitle:"Music services & sources",
-    health:"Diagnostics", group:"Bond zone", ungroup:"Unbond"
-  };
-  return S.legacy ? old[key] : neo[key];
-}
-
-/* ---------------- DEVICE RAIL ---------------- */
-function renderDevices(){
-  var h="";
-  for(var i=0;i<PLATFORMS.length;i++){
-    var p=PLATFORMS[i];
-    h+='<button class="dev" data-p="'+p.id+'" aria-pressed="'+(p.id===S.platform)+'">'+
-       esc(p.label)+'<small>'+p.w+'×'+p.h+'</small></button>';
+E.f3=function(){
+  var tr="",i;
+  for(i=0;i<REFS.length;i++){
+    var r=REFS[i];
+    tr+='<tr data-s="'+r.s+'"'+(r.s!=="v"?' class="cl" data-go="'+(r===CIBLE?1:3)+'"':'')+'>'
+     +'<td><span class="ref">'+r.r+'</span><span class="inci">'+r.i+' · CAS '+r.c+'</span></td>'
+     +'<td>'+tagFor(r.s)+'</td>'
+     +'<td>'+(r.tx?'<span class="mono" style="font-size:10.5px">'+r.tx+'</span><span class="inci">'+r.nat+'</span>':'<span style="color:var(--acier2)">—</span>')+'</td>'
+     +'<td class="mono" style="font-size:11.5px">'+(r.ech||"—")+'</td><td class="num">'+eur(r.ca)+'</td>'
+     +'<td style="text-align:right">'+(r.s!=="v"?(r.alt>0?'<span style="color:var(--bleu);font-size:11px;font-weight:600">'+r.alt+' alternative'+(r.alt>1?"s":"")+' ›</span>':'<span style="color:var(--acier2);font-size:11px">Aucune — voir expert</span>'):'')+'</td></tr>';
   }
-  document.getElementById("devices").innerHTML=h;
-}
+  return '<div class="eyebrow">Extraction du 07.08.2026 à 11 h 42 · 1 284 lignes de commande · 30 textes croisés</div>'
+   +'<h1>Audit de portefeuille</h1><p class="lede">Les quatorze références que vous achetez, croisées avec les textes suivis. Aucune saisie demandée : l’audit part de vos commandes.</p>'
+   +'<div class="row" style="margin:15px 0">'
+   +'<button class="btn sm'+(filtre==="all"?" pri":"")+'" data-f="all">Toutes (14)</button>'
+   +'<button class="btn sm'+(filtre==="r"?" pri":"")+'" data-f="r">Bloquantes (3)</button>'
+   +'<button class="btn sm'+(filtre==="o"?" pri":"")+'" data-f="o">À surveiller (4)</button>'
+   +'<button class="btn sm'+(filtre==="v"?" pri":"")+'" data-f="v">Conformes (7)</button>'
+   +'<span class="sep"></span><button class="btn sm" data-act="1">Export tableur</button><button class="btn sm pri" data-act="1">Export PDF horodaté</button></div>'
+   +'<div class="card"><table id="tbl"><thead><tr><th>Référence</th><th>Statut</th><th>Texte applicable</th><th>Échéance</th><th style="text-align:right">Achat 12 mois</th><th></th></tr></thead><tbody>'+tr+'</tbody></table></div>'
+   +'<p style="font-size:11px;color:var(--acier2);margin-top:-5px">L’export PDF porte la date d’extraction et la liste des textes consultés. Il constitue la preuve que le statut de vos matières a été vérifié à une date donnée.</p>';
+};
 
-/* ---------------- SCREENS ---------------- */
-function viewEcouter(){
-  var r=room(S.activeRoom), src=source(S.source), g=groupCount();
-  var blocked = S.offline && !src.local;
-  var h="";
-
-  h+='<div class="np '+(S.playing?"is-playing":"")+'">';
-  h+='<div class="np-room"><span class="bars"><i></i><i></i><i></i></span>'+
-     esc(r.name)+' · '+esc(r.speaker)+(g>1?' +'+(g-1)+' pièce'+(g>2?'s':''):'')+'</div>';
-  h+='<div class="np-head"><div class="art">'+esc(r.track.charAt(0))+'</div><div>'+
-     '<div class="np-t">'+esc(r.track)+'</div>'+
-     '<div class="np-s">'+esc(r.artist)+' · '+esc(S.legacy?src.legacy:src.name)+'</div></div></div>';
-  h+='<div class="transport">'+
-     '<button class="tbtn" data-act="prev" aria-label="Titre précédent">◀◀</button>'+
-     '<button class="tbtn play" data-act="play" aria-label="'+(S.playing?"Mettre en pause":"Lancer la lecture")+'">'+(S.playing?"❚❚":"▶")+'</button>'+
-     '<button class="tbtn" data-act="next" aria-label="Titre suivant">▶▶</button>'+
-     '<span class="np-time">1:24</span><div class="seek"><i></i></div><span class="np-time">6:38</span>'+
-     '</div></div>';
-
-  if(!S.playing){
-    h+='<div class="card" style="border-color:var(--ink);border-width:1.5px">'+
-       '<h3>'+L("resume")+' — '+esc(r.track)+'</h3>'+
-       '<p>Là où vous vous êtes arrêté, sur l\'enceinte du '+esc(r.name)+'. Rien à chercher, rien à reconnecter.</p>'+
-       '<button class="btn acc" data-act="play" style="margin-top:11px">▶ '+L("resume")+'</button></div>';
-  }
-
-  h+=ringBlock(r);
-
-  h+='<div class="eyebrow">'+esc(L("srcTitle"))+'</div><div class="src">';
-  for(var i=0;i<SOURCES.length;i++){
-    var s=SOURCES[i];
-    var off = S.offline && !s.local;
-    h+='<button class="srow" data-src="'+s.id+'"'+(off?' disabled':'')+'>'+
-       '<span class="ic">'+s.ic+'</span><span style="min-width:0"><b>'+esc(S.legacy?s.legacy:s.name)+'</b>'+
-       '<small>'+esc(off?"A besoin d'internet — indisponible pour le moment":s.desc)+'</small></span>'+
-       '<span class="tag'+(s.local?' local':'')+'">'+(s.local?"chez vous":"en ligne")+'</span></button>';
-  }
-  h+='</div>';
-
-  if(blocked){
-    h+='<div class="legacy-note">Cette source a besoin d\'internet. Vos fichiers, la radio locale et la platine continuent de fonctionner — la musique ne s\'arrête pas.</div>';
-  }
-  if(S.legacy){
-    h+='<div class="legacy-note"><b>Vous êtes dans l\'interface de mai 2024.</b> Vocabulaire technique, pas de reprise instantanée, réglages dispersés. C\'est le point de départ que le projet corrige.</div>';
-  }
-  return h;
-}
-
-function ringBlock(r){
-  var v=S.volumes[r.id], g=groupCount();
-  var C=2*Math.PI*46, arc=C*0.75;
-  var off=arc-(v/100)*arc;
-  return '<div class="card"><div class="ring-wrap">'+
-    '<div class="ring" id="ring" role="slider" tabindex="0" aria-label="Volume" aria-valuemin="0" aria-valuemax="100" aria-valuenow="'+v+'">'+
-      '<svg viewBox="0 0 120 120" width="120" height="120">'+
-        '<circle class="ring-track" cx="60" cy="60" r="46" stroke-dasharray="'+arc+' '+C+'"></circle>'+
-        '<circle class="ring-fill" id="ringFill" cx="60" cy="60" r="46" stroke-dasharray="'+arc+' '+C+'" stroke-dashoffset="'+off+'"></circle>'+
-      '</svg>'+
-      '<div class="ring-knob" id="ringKnob"></div>'+
-      '<div class="ring-val"><b id="ringVal">'+v+'</b><span>VOLUME</span></div>'+
-    '</div>'+
-    '<div class="ring-side"><h3>'+esc(g>1?"Volume du groupe":L("volTitle"))+'</h3>'+
-      '<p>'+esc(g>1? (g+" pièces réglées ensemble. Chaque enceinte garde son équilibre.") : "Tournez la molette. Le pas est de 1, pas de 5 — vous posez le volume exactement où vous voulez.")+'</p>'+
-      '<div class="ring-hint">Glissez sur la molette · ou flèches ↑ ↓ au clavier</div>'+
-    '</div></div></div>';
-}
-
-function viewMaison(){
-  var h='<div class="eyebrow">'+esc(L("rooms"))+'</div>';
-  h+='<p style="font-size:12px;color:var(--slate);line-height:1.5">'+esc(L("roomsSub"))+'</p>';
-  h+='<div class="rooms">';
-  for(var i=0;i<ROOMS.length;i++){
-    var r=ROOMS[i], on=(r.id===S.activeRoom), gr=!!S.grouped[r.id];
-    h+='<button class="room'+(on?" on":"")+(gr?" grouped":"")+'" data-room="'+r.id+'">'+
-       '<div class="r-name">'+esc(r.name)+'</div>'+
-       '<div class="r-sub">'+esc(r.speaker)+' · '+esc(r.track)+'</div>'+
-       '<div class="r-meta">'+(S.offline?"LOCAL":"PRÊTE")+' · VOL '+S.volumes[r.id]+'</div>'+
-       '<div class="r-bar"><i style="width:'+S.volumes[r.id]+'%"></i></div>'+
-       '</button>';
-  }
-  h+='</div>';
-
-  h+='<div class="card"><h3>Écouter dans plusieurs pièces</h3>'+
-     '<p>Touchez une pièce pour l\'ajouter au son en cours. Le groupe se règle d\'un seul geste, et se défait aussi vite.</p>'+
-     '<div style="display:flex;gap:7px;margin-top:11px;flex-wrap:wrap">';
-  for(var j=0;j<ROOMS.length;j++){
-    var rr=ROOMS[j];
-    if(rr.id===S.activeRoom) continue;
-    h+='<button class="btn ghost sm" data-group="'+rr.id+'">'+(S.grouped[rr.id]?"− ":"+ ")+esc(rr.name)+'</button>';
-  }
-  h+='</div></div>';
-
-  h+='<div class="card"><h3>Toutes les enceintes ont répondu</h3>'+
-     '<p>Six sur six, trouvées en local sans passer par le cloud. En 2024, une enceinte sur huit restait invisible au premier lancement.</p></div>';
-  return h;
-}
-
-function viewSysteme(){
-  var d=S.diag;
-  var h='<div class="eyebrow">'+esc(L("health"))+'</div>';
-
-  h+='<div class="card"><h3>Vérification en un geste</h3>'+
-     '<p>Un seul bouton, un diagnostic complet, un langage clair. Pas de code d\'erreur à recopier dans un forum.</p>';
-  h+='<button class="btn" data-act="diag" style="margin-top:11px">'+
-     (S.diagRunning?'<span class="spinner"></span> Vérification…':'Vérifier mon installation')+'</button>';
-
-  if(d){
-    h+='<div class="meter">';
-    var rows=[["Connexion aux enceintes",d.link,d.linkTxt],["Vitesse de réponse",d.speed,d.speedTxt],["Version du logiciel",d.fw,d.fwTxt],["Accès à vos fichiers",d.files,d.filesTxt]];
-    for(var i=0;i<rows.length;i++){
-      h+='<div class="meter-row"><span class="lab">'+rows[i][0]+'</span>'+
-         '<span class="meter-bar"><i style="width:'+rows[i][1]+'%;background:'+(rows[i][1]>85?"var(--teal)":"var(--amber)")+'"></i></span>'+
-         '<b>'+esc(rows[i][2])+'</b></div>';
+E.f4=function(){
+  var head='<th style="width:168px"></th>',i,k;
+  for(i=0;i<ALTS.length;i++) head+='<th class="opt'+(i===altSel?" sel":"")+'"><span class="ref">'+ALTS[i].r+'</span><span class="inci">'+ALTS[i].i+'</span><span class="mono" style="font-size:9px;color:var(--acier2);display:block;margin-top:3px">CAS '+ALTS[i].c+'</span></th>';
+  var body="";
+  for(k=0;k<CRIT.length;k++){
+    body+='<tr><td class="cr">'+CRIT[k][0]+'</td>';
+    for(i=0;i<ALTS.length;i++){
+      var m=(CRIT[k][1]==="taux"||CRIT[k][1]==="pcf"||CRIT[k][1]==="prix")?" mono":"";
+      body+='<td class="'+(i===altSel?"sel":"")+m+'" style="font-size:12px">'+ALTS[i][CRIT[k][1]]+'</td>';
     }
-    h+='</div>';
-    h+='<div class="legacy-note" style="background:#e2efe9;border-color:#bcd8cc;color:#1c5a48">'+
-       '<b>Tout fonctionne.</b> Vos six enceintes répondent en local. La Terrasse est un peu loin de la box — rapprochez-la si le son coupe.</div>';
+    body+='</tr>';
   }
-  h+='</div>';
+  body+='<tr><td class="cr" style="color:var(--rouge)">Limites</td>';
+  for(i=0;i<ALTS.length;i++) body+='<td class="lim '+(i===altSel?"sel":"")+'">'+ALTS[i].lim+'</td>';
+  body+='</tr><tr><td class="cr"></td>';
+  for(i=0;i<ALTS.length;i++) body+='<td class="'+(i===altSel?"sel":"")+'"><button class="btn sm'+(i===altSel?" acc":"")+'" data-alt="'+i+'">'+(i===altSel?"Retenue":"Retenir")+'</button></td>';
+  body+='</tr>';
+  return '<div class="eyebrow">Remplacement de '+CIBLE.r+'</div><h1>Comparateur d’alternatives</h1>'
+   +'<p class="lede">Trois références, douze critères. La dernière ligne indique ce que chaque alternative ne fait pas aussi bien : sans elle, le reste du tableau n’est pas crédible.</p>'
+   +'<div class="card cmp" style="margin-top:16px"><table><thead><tr>'+head+'</tr></thead><tbody>'+body+'</tbody></table></div>'
+   +'<div class="row"><button class="btn acc" data-go="4">Voir l’effet sur mes allégations</button><button class="btn" data-act="1">Aucune ne convient — contacter un expert</button></div>';
+};
 
-  h+='<div class="eyebrow">Mesures de cette session</div><div class="card">';
-  h+='<div class="kv"><span>Réponse de l\'interface</span><b class="'+(S.ttfp&&S.ttfp<500?"good":"warn")+'">'+(S.ttfp?Math.round(S.ttfp)+" ms":"lancez la lecture")+'</b></div>';
-  h+='<div class="kv"><span>Enceintes trouvées</span><b class="good">6 / 6</b></div>';
-  h+='<div class="kv"><span>Mode de connexion</span><b class="'+(S.offline?"warn":"good")+'">'+(S.offline?"local uniquement":"local + services en ligne")+'</b></div>';
-  h+='<div class="kv"><span>Plateforme</span><b>'+esc(P().label)+' · '+esc(P().os)+'</b></div>';
-  h+='</div>';
-
-  h+='<div class="eyebrow">Vos préférences</div><div class="card">';
-  h+='<div class="switch"><div class="txt"><b>Nouvelle navigation</b>'+
-     '<small>Vous l\'activez si vous voulez, vous la désactivez quand vous voulez. Aucun changement ne vous est imposé.</small></div>'+
-     '<button class="tgl" data-tgl="optin" aria-pressed="'+S.optin+'" aria-label="Nouvelle navigation"></button></div>';
-  h+='<div class="switch"><div class="txt"><b>Priorité au réseau local</b>'+
-     '<small>L\'application parle directement aux enceintes. Le cloud ne sert qu\'aux services en ligne.</small></div>'+
-     '<button class="tgl" data-tgl="localfirst" aria-pressed="true" aria-label="Priorité au réseau local"></button></div>';
-  h+='<div class="switch"><div class="txt"><b>Rejoindre le Sonos Insiders Lab</b>'+
-     '<small>Tester les nouveautés avant tout le monde et dire ce qui ne va pas. 12 000 places en France.</small></div>'+
-     '<button class="tgl" data-tgl="insiders" aria-pressed="false" aria-label="Insiders Lab"></button></div>';
-  h+='</div>';
-
-  h+='<div class="eyebrow">La même application, partout</div>';
-  h+='<div class="parity">';
-  for(var k=0;k<PLATFORMS.length;k++){
-    h+='<div class="pcell"><b>'+esc(PLATFORMS[k].label)+'</b><small>identique</small></div>';
+E.f5=function(){
+  var out="",i,btns="";
+  for(i=0;i<ALTS.length;i++) btns+='<button class="btn sm'+(i===altSel?" acc":"")+'" data-alt="'+i+'">'+ALTS[i].r+'</button>';
+  for(i=0;i<CLAIMS.length;i++){
+    var c=CLAIMS[i],v=c.v[altSel];
+    var lab=v==="ok"?"Maintenue":(v==="cond"?"Sous condition":"Compromise");
+    var ic=v==="ok"?"✓":(v==="cond"?"!":"✕");
+    var tg=v==="ok"?"t-v":(v==="cond"?"t-o":"t-r");
+    out+='<div class="cl2 '+v+'"><div class="ic">'+ic+'</div><div class="tx"><b>'+c.n+'</b><p>'+c.d[altSel]+'</p></div>'
+     +'<div style="text-align:right;flex:none"><span class="tag '+tg+'">'+lab+'</span>'
+     +(c.doc[altSel]!=="—"?'<div style="font-size:10px;color:var(--bleu);margin-top:6px;font-weight:600">'+c.doc[altSel]+' ↓</div>':'')+'</div></div>';
   }
-  h+='</div>';
-  h+='<div class="card"><h3>Zéro écart de fonction</h3>'+
-     '<p>Les 23 écarts relevés entre les versions de 2024 sont ramenés à zéro : mêmes fonctions, mêmes noms, mêmes gestes. Seule la posture change — le pouce sur le téléphone, la souris sur l\'ordinateur.</p></div>';
-  return h;
+  var idx2=altSel===1?92.1:89.4;
+  return '<div class="eyebrow">Alternative retenue : '+ALTS[altSel].r+'</div><h1>Effet sur vos allégations</h1>'
+   +'<p class="lede">Vos cinq allégations déclarées, recalculées. Vous les avez saisies une fois au paramétrage : RADAR n’a jamais eu votre formule.</p>'
+   +'<div class="row" style="margin:15px 0 13px">'+btns+'</div>'
+   +jauge("Indice d’origine naturelle recalculé face à l’allégation annoncée",idx2,92,100,"%",idx2.toFixed(1).replace(".",",")+" %","92,0 %")
+   +out
+   +'<div class="card" style="background:var(--bleuBg);border-color:var(--bleuBd)"><div class="body" style="display:flex;gap:13px;align-items:flex-start">'
+   +'<div class="mono" style="font-size:10px;color:var(--bleu);letter-spacing:.11em;padding-top:3px;flex:none">ARBITRAGE</div>'
+   +'<p style="font-size:13px;line-height:1.65;margin:0"><b>SOLARIS TSD-70</b> coûte 43 % de moins mais fait tomber l’allégation « 92 % d’origine naturelle » à 89,4 %. Reprendre l’étui coûte environ <b class="mono">18 000 €</b> et six semaines. <b>SOLARIS ZNO-25</b> maintient l’allégation pour <b class="mono">6 200 €</b> de surcoût matière annuel.</p></div></div>'
+   +'<div class="row"><button class="btn acc" data-go="5">Générer le dossier</button></div>';
+};
+
+E.f6=function(){
+  var li="",i;
+  for(i=0;i<DOSSIER.length;i++) li+='<li>'+DOSSIER[i]+'<span class="ck">✓</span></li>';
+  return '<div class="eyebrow">'+CIBLE.r+' → '+ALTS[altSel].r+'</div><h1>Dossier de substitution</h1>'
+   +'<p class="lede">Huit sections horodatées, versables au dossier d’information produit. Assemblage de blocs pré-validés : aucun contenu réglementaire n’est créé.</p>'
+   +'<div class="doc" style="margin-top:16px"><div class="sh"><div class="sb">Dossier de substitution · Maison Lubéron · C-40218</div>'
+   +'<h4>Remplacement de '+CIBLE.r+' par '+ALTS[altSel].r+'</h4>'
+   +'<div class="sb" style="margin-top:5px">Extrait le 07.08.2026 à 11 h 42 · Référence <b>DS-2026-0418</b></div></div>'
+   +'<ol id="docList">'+li+'</ol>'
+   +'<div class="mention">Produit automatiquement à partir de sources publiques et de données du fabricant. Ne constitue pas un avis réglementaire. La responsabilité de la mise sur le marché relève de la personne responsable au sens du règlement (CE) n° 1223/2009.</div></div>'
+   +'<div class="row" style="margin-top:15px"><button class="btn pri" id="gen">'+(dossierFait?"Télécharger le PDF":"Générer le dossier")+'</button>'
+   +'<button class="btn" data-go="6" id="toKit"'+(dossierFait?"":" disabled")+'>Voir le kit consommateur ›</button></div>';
+};
+
+E.f7=function(){
+  var k="",i;
+  for(i=0;i<KIT.length;i++){
+    k+='<div class="kit" data-kit="'+i+'"><button data-tog="'+i+'"><span class="mono" style="font-size:10px;color:var(--acier2)">0'+(i+1)+'</span>'+KIT[i].t
+     +'<span class="who">'+KIT[i].w+'</span><span class="ar">+</span></button>'
+     +'<div class="pn"><div class="out'+(KIT[i].warn?" warn":"")+'">'+KIT[i].o+'</div></div></div>';
+  }
+  return '<div class="eyebrow">Second livrable · même base de blocs validés</div><h1>Kit de communication consommateur</h1>'
+   +'<p class="lede">Le dossier réglementaire est destiné à un auditeur. Il ne répond pas au problème suivant : expliquer au consommateur pourquoi la formule a changé. Cinq pièces, trois destinataires internes chez vous.</p>'
+   +'<div style="margin-top:16px">'+k+'</div>'
+   +'<div class="card" style="background:var(--papier)"><div class="body" style="font-size:11.5px;color:var(--acier);line-height:1.6">'
+   +'<b style="color:var(--encre)">Règle de production.</b> Le kit reformule des blocs déjà validés par les affaires réglementaires. Aucune affirmation nouvelle n’est produite. La vulgarisation porte sur la formulation, jamais sur le fond.</div></div>'
+   +'<div class="row"><button class="btn acc" data-go="7">Commander l’échantillon ›</button></div>';
+};
+
+E.f8=function(){
+  var logs=["→ F2 · POST /sage/x3/sales-order · type=ECH · idem=DS-2026-0418",
+   "← F2 · 201 Created · doc=ÉCH-2026-1174 · stock=OK · <b>expédition 11.08</b>",
+   "→ F3 · abonnement événement expédition · doc=ÉCH-2026-1174",
+   "→ F4 · POST /crm/opportunity · compte=C-40218 · montant=44 200 € · clôture=01.11.2026",
+   "← F4 · 201 Created · opp=OPP-26-3391 · propriétaire=T. Vasseur (KAM Sud-Est)",
+   "→ Notification T. Vasseur · contexte joint · <b>simultanée au client</b>"];
+  var lg="",i;
+  for(i=0;i<logs.length;i++) lg+='<div class="log">'+logs[i]+'</div>';
+  return '<div class="eyebrow">'+ALTS[altSel].r+' · quantité calculée sur votre volume et le taux de substitution</div>'
+   +'<h1>Passage à l’acte</h1><p class="lede">Un clic. Trois écritures dans nos systèmes. Aucun fichier intermédiaire, aucun tableur.</p>'
+   +'<div class="card" style="margin-top:16px"><header><h2>Commander l’échantillon</h2><span class="tag t-b">Expédition sous 48 h ouvrées</span></header><div class="body">'
+   +'<table class="kv"><tbody><tr><td>Référence</td><td><span class="ref">'+ALTS[altSel].r+'</span></td></tr>'
+   +'<tr><td>Quantité proposée</td><td class="mono">25 kg <span style="color:var(--acier2);font-size:11px;font-family:var(--sans)">— 180 kg achetés × taux 1:1,4</span></td></tr>'
+   +'<tr><td>Livraison</td><td>Maison Lubéron — site de Manosque</td></tr>'
+   +'<tr><td>Motif enregistré</td><td class="mono" style="font-size:11.5px">SUBST-REGL · 2026/909 · SOLARIS DHB-100</td></tr></tbody></table>'
+   +'<div class="row" style="margin-top:13px"><button class="btn acc" id="cmd"'+(cmdFaite?" disabled":"")+'>'+(cmdFaite?"Commande créée":"Commander l’échantillon")+'</button>'
+   +'<button class="btn" data-act="1">Demander un accompagnement</button></div></div></div>'
+   +'<div class="card"><header><h2>Écritures déclenchées</h2><span class="tag t-n">Vue technique — non visible du client</span></header><div class="body">'
+   +'<div class="wire"><div class="node" id="n1"><div class="t">Portail RADAR</div><div class="v">Demande d’échantillon</div></div><div class="arw" id="a1">→</div>'
+   +'<div class="node" id="n2"><div class="t">Flux F2 · ERP Sage X3</div><div class="v">Document ÉCH-2026-1174</div></div></div>'
+   +'<div class="wire"><div class="node" id="n3"><div class="t">Flux F3 · Logistique</div><div class="v">Préparation et suivi</div></div><div class="arw" id="a2">→</div>'
+   +'<div class="node" id="n4"><div class="t">Flux F4 · CRM</div><div class="v">Opportunité 44 200 €</div></div></div>'
+   +'<div style="margin-top:13px" id="logs">'+lg+'</div></div></div>'
+   +'<div class="card"><header><h2>Suivi du projet</h2></header><div class="body"><div class="jr">'
+   +[["Alerte reçue","done","auto"],["Alternative retenue","done","client"],["Échantillon commandé",cmdFaite?"done":"","auto · F2"],["Essai réalisé",cmdFaite?"now":"","client"],["Décision prise","",""],["Dossier archivé","","auto"]]
+     .map(function(j){return '<div class="jal '+j[1]+'"><div class="dot"></div><div class="lb">'+j[0]+'</div>'+(j[2]?'<div class="src">'+j[2]+'</div>':'')+'</div>';}).join("")
+   +'</div></div></div>';
+};
+
+/* ================= ÉCRANS BACK-OFFICE ================= */
+E.b1=function(){
+  var S=[["Alerte de score élevé émise","Maison Lubéron · C-40218","44 200 €","Élevé","Contact sous 5 j","t-r"],
+   ["Verdict d’allégation compromise","Laboratoires Verveine · C-38801","31 500 €","Élevé","Proposer l’alternative supérieure","t-r"],
+   ["Consultation répétée d’une alternative","Cosmétique du Sud · C-41190","18 900 €","Élevé","Appel de positionnement","t-r"],
+   ["Dossier généré sans échantillon","Atelier Nomade · C-39442","12 200 €","Moyen","Relance à 10 jours","t-o"],
+   ["Jalon d’essai non renseigné","Maison Lubéron · C-40218","44 200 €","Moyen","Relance sur le calendrier","t-o"]];
+  var tr="",i;
+  for(i=0;i<S.length;i++) tr+='<tr><td><b style="font-size:12.5px">'+S[i][0]+'</b></td><td class="mono" style="font-size:11.5px">'+S[i][1]+'</td>'
+   +'<td class="num">'+S[i][2]+'</td><td><span class="tag '+S[i][5]+'">'+S[i][3]+'</span></td><td style="font-size:11.5px">'+S[i][4]+'</td></tr>';
+  return '<div class="eyebrow">Tour de contrôle · vue commerciale · Thomas Vasseur, KAM Sud-Est</div><h1>Signaux et pipeline</h1>'
+   +'<p class="lede">Le commercial ne voit pas le portail client. Il voit une liste de comptes classés par intention, avec le contexte complet de chaque signal.</p>'
+   +'<div class="grid g4" style="margin-top:16px">'
+   +[["Signaux ouverts","12","dont 3 de score élevé"],["Opportunités actives","7","438 k€ au pipeline"],["Délai moyen de prise en charge","3,2 j","engagement : 5 jours"],["Non pris en charge","1","seuil d’alerte : 15 %"]]
+     .map(function(k){return '<div class="kpi"><div class="id">'+k[0].toUpperCase()+'</div><div class="k">'+k[1]+'</div><div class="l">'+k[2]+'</div></div>';}).join("")
+   +'</div>'
+   +'<div class="card"><header><h2>Fil des signaux</h2><span class="tag t-n">Notification simultanée au client</span></header>'
+   +'<table><thead><tr><th>Signal</th><th>Compte</th><th style="text-align:right">Exposition</th><th>Score</th><th>Action attendue</th></tr></thead><tbody>'+tr+'</tbody></table></div>'
+   +'<div class="card"><header><h2>Fiche de compte augmentée — Maison Lubéron</h2></header><div class="body"><table class="kv"><tbody>'
+   +'<tr><td>Exposition courante</td><td>3 références bloquantes · 92 400 € · échéance 01.11.2026</td></tr>'
+   +'<tr><td>Activité portail</td><td>07.08 à 11 h 34 — audit, comparateur (6 min 12), dossier DS-2026-0418 généré</td></tr>'
+   +'<tr><td>Historique commercial</td><td class="mono">186 600 €/an · 14 références · tendance +4 % sur 24 mois</td></tr>'
+   +'<tr><td>Opportunité liée</td><td class="mono">OPP-26-3391 · 44 200 € · clôture 01.11.2026</td></tr>'
+   +'<tr><td>Trame d’appel</td><td>Ouverture sur l’alerte du 28 avril · ne pas parler de prix au premier appel</td></tr>'
+   +'</tbody></table></div></div>';
+};
+
+E.b2=function(){
+  var pts=[[0,4],[1,6],[2,9],[3,14],[4,19],[5,23]];
+  var path="",i;
+  for(i=0;i<pts.length;i++){ path+=(i?" L ":"M ")+(40+pts[i][0]*112)+" "+(170-pts[i][1]*6.2); }
+  var dots="";
+  for(i=0;i<pts.length;i++) dots+='<circle cx="'+(40+pts[i][0]*112)+'" cy="'+(170-pts[i][1]*6.2)+'" r="3.5" fill="#1F5C9E"/>';
+  var mois=["Janv.","Févr.","Mars","Avr.","Mai","Juin"],lbl="";
+  for(i=0;i<6;i++) lbl+='<text x="'+(40+i*112)+'" y="190" font-size="10" fill="#7C8B9A" text-anchor="middle">'+mois[i]+'</text>';
+  var D=[["Requêtes de comparaison d’alternatives","9 200/an","Quelles familles entrent en tension de reformulation"],
+   ["Critères de filtrage employés","24 000/an","Quelle contrainte prime dans les arbitrages"],
+   ["Allégations déclarées","690 comptes","Quels arguments produits progressent chez les marques"],
+   ["Verdicts d’allégation compromise","1 100/an","Quelles allégations deviennent difficiles à tenir"],
+   ["Abandons de parcours","4 800/an","Quelles alternatives sont écartées et sur quel critère"],
+   ["Recherches sans résultat","1 900/an","Les besoins auxquels le portefeuille ne répond pas"]];
+  var tr="";
+  for(i=0;i<D.length;i++) tr+='<tr><td><b style="font-size:12.5px">'+D[i][0]+'</b></td><td class="num">'+D[i][1]+'</td><td style="font-size:11.5px;color:var(--acier)">'+D[i][2]+'</td></tr>';
+  var ch=[["Recherche et comparaison","1 mois","Le fabricant, via RADAR"],["Qualification et essais","4 mois","Le fabricant, via les échantillons"],
+   ["Développement et stabilité","8 mois","Le client seul"],["Substantiation et dossier","11 mois","Le client seul"],
+   ["Industrialisation et référencement","16 mois","Le distributeur"],["Mise en linéaire","18 mois","Le consommateur et les panélistes"]];
+  var tc="";
+  for(i=0;i<ch.length;i++) tc+='<tr><td>'+ch[i][0]+'</td><td class="num">'+ch[i][1]+'</td><td style="font-size:11.5px;color:'+(i<2?"var(--bleu);font-weight:600":"var(--acier)")+'">'+ch[i][2]+'</td></tr>';
+  return '<div class="eyebrow">Tour de contrôle · vue marketing · données agrégées, seuil de 15 comptes par croisement</div>'
+   +'<h1>Intentions agrégées</h1>'
+   +'<p class="lede">Chaque interaction sur le portail laisse une trace détenue en propre, sans traceur ni dépendance à un tiers. Elle naît d’un service rendu, non d’un dispositif de mesure ajouté.</p>'
+   +'<div class="card" style="margin-top:16px"><header><h2>Part des sessions filtrant sur le critère de traçabilité déforestation</h2><span class="tag t-b">Signal précoce</span></header><div class="body">'
+   +'<div class="chart"><svg viewBox="0 0 620 210" role="img" aria-label="Progression de 4 % à 23 % entre janvier et juin 2026">'
+   +'<line x1="40" y1="20" x2="40" y2="170" stroke="#C6CFD8"/><line x1="40" y1="170" x2="600" y2="170" stroke="#C6CFD8"/>'
+   +'<text x="30" y="174" font-size="10" fill="#7C8B9A" text-anchor="end">0 %</text>'
+   +'<text x="30" y="26" font-size="10" fill="#7C8B9A" text-anchor="end">25 %</text>'
+   +'<path d="'+path+'" fill="none" stroke="#1F5C9E" stroke-width="2.4"/>'+dots+lbl
+   +'<text x="40" y="'+(170-4*6.2-12)+'" font-size="11" font-family="ui-monospace,monospace" fill="#1F5C9E">4 %</text>'
+   +'<text x="600" y="'+(170-23*6.2-12)+'" font-size="13" font-weight="700" font-family="ui-monospace,monospace" fill="#1F5C9E" text-anchor="end">23 %</text>'
+   +'</svg></div>'
+   +'<p style="font-size:12px;color:var(--acier);margin-top:11px;line-height:1.6">Inflexion observée en phase pilote, <b style="color:var(--encre)">avant toute campagne du fabricant sur le sujet</b>. Corrélée à l’approche de l’échéance du 30 décembre 2026, elle a justifié d’avancer de deux trimestres le lancement commercial de la gamme tracée.</p></div></div>'
+   +'<div class="card"><header><h2>Données d’intention captées</h2></header><table><thead><tr><th>Donnée</th><th style="text-align:right">Volume annuel</th><th>Ce qu’elle révèle</th></tr></thead><tbody>'+tr+'</tbody></table></div>'
+   +'<div class="card"><header><h2>D’où vient l’avance de dix-huit mois</h2></header><table><thead><tr><th>Étape</th><th style="text-align:right">Cumul</th><th>Qui l’observe</th></tr></thead><tbody>'+tc+'</tbody></table>'
+   +'<div class="body" style="border-top:1px solid var(--trait2);font-size:12px;color:var(--acier);line-height:1.6">'
+   +'Ce n’est pas une prédiction algorithmique mais une lecture de position dans la chaîne de valeur. Le fabricant voit l’étape 1, le consommateur l’étape 6. L’avantage ne repose sur aucun modèle discutable, seulement sur une position d’observation.</div></div>';
+};
+
+E.b3=function(){
+  var S=[["Recherche sans résultat","1 900/an","Trou de gamme à combler, par développement ou acquisition"],
+   ["Motif d’abandon en comparaison","4 800/an","Amélioration d’un produit existant plutôt que création"],
+   ["Contrainte émergente sur les filtres","—","Anticipation d’une exigence de marché"],
+   ["Substances en tension à fort volume","12 réf.","Priorisation de la recherche de substitution défensive"],
+   ["Allégations en risque de rupture","1 100/an","Développement d’ingrédients permettant de les maintenir"]];
+  var tr="",i;
+  for(i=0;i<S.length;i++) tr+='<tr><td><b style="font-size:12.5px">'+S[i][0]+'</b></td><td class="num">'+S[i][1]+'</td><td style="font-size:11.5px;color:var(--acier)">'+S[i][2]+'</td></tr>';
+  var G=[["Filtre UV minéral à faible voile blanc","187 comptes","2,4 M€ exposés","Voile blanc — motif d’abandon n° 1"],
+   ["Conservateur sans libérateur de formaldéhyde","134 comptes","1,8 M€ exposés","Recherche sans résultat"],
+   ["Tensioactif tracé sans dérivé de palme","98 comptes","1,3 M€ exposés","Contrainte EUDR émergente"],
+   ["Épaississant hors microplastiques pour rincé","76 comptes","0,9 M€ exposés","Échéance 17.10.2027"]];
+  var tg="";
+  for(i=0;i<G.length;i++) tg+='<tr><td class="mono" style="font-size:11px;color:var(--acier2)">0'+(i+1)+'</td><td><b style="font-size:12.5px">'+G[i][0]+'</b></td>'
+   +'<td class="num">'+G[i][1]+'</td><td class="num">'+G[i][2]+'</td><td style="font-size:11.5px;color:var(--acier)">'+G[i][3]+'</td></tr>';
+  return '<div class="eyebrow">Tour de contrôle · vue R&D · consultation trimestrielle</div><h1>Demande non satisfaite</h1>'
+   +'<p class="lede">Chaque fois qu’un client cherche une alternative et qu’aucune référence du portefeuille ne convient, l’événement est enregistré avec son motif. C’est la seule source qui mesure la demande non servie.</p>'
+   +'<div class="card" style="margin-top:16px"><header><h2>Trous de gamme classés par exposition</h2><span class="tag t-b">Priorisation budgétaire</span></header>'
+   +'<table><thead><tr><th></th><th>Besoin exprimé</th><th style="text-align:right">Comptes</th><th style="text-align:right">CA exposé</th><th>Origine du signal</th></tr></thead><tbody>'+tg+'</tbody></table></div>'
+   +'<div class="card"><header><h2>Signaux d’orientation</h2></header><table><thead><tr><th>Signal</th><th style="text-align:right">Volume</th><th>Décision qu’il éclaire</th></tr></thead><tbody>'+tr+'</tbody></table></div>'
+   +'<div class="card" style="background:var(--papier)"><div class="body" style="font-size:11.5px;color:var(--acier);line-height:1.6">'
+   +'<b style="color:var(--encre)">Deux précautions.</b> Le volume observé ne représente qu’une fraction du marché, biaisée vers les clients existants : il ne peut pas servir de mesure de marché absolue. Et un besoin exprimé n’est pas un marché : cette vue alimente l’étude d’opportunité, elle ne la remplace pas.</div></div>';
+};
+
+E.b4=function(){
+  var F=[["Proposition d’extraction","Règl. (UE) 2026/909 — annexe VI, entrée 28","28.04 à 06 h 12","Validé","t-v"],
+   ["Reformulation en langage clair","Concentration abaissée de 10,0 % à 6,0 %","29.04 à 09 h 40","Validé","t-v"],
+   ["Proposition d’extraction","Règl. (UE) 2026/909 — annexe III, salicylate de benzyle","28.04 à 06 h 14","En attente","t-o"],
+   ["Reformulation en langage clair","Seuil d’étiquetage abaissé","—","Corrigée puis validée","t-v"],
+   ["Proposition d’extraction","Projet d’acte — sels d’aluminium","06.08 à 07 h 02","Rejetée — texte non publié","t-r"]];
+  var tr="",i;
+  for(i=0;i<F.length;i++) tr+='<tr><td><b style="font-size:12.5px">'+F[i][0]+'</b></td><td style="font-size:11.5px">'+F[i][1]+'</td>'
+   +'<td class="mono" style="font-size:11px">'+F[i][2]+'</td><td><span class="tag '+F[i][4]+'">'+F[i][3]+'</span></td></tr>';
+  return '<div class="eyebrow">Tour de contrôle · vue réglementaire · droit de blocage absolu</div><h1>Chaîne de validation</h1>'
+   +'<p class="lede">Aucun contenu n’est diffusé sans validation humaine. Le référent réglementaire dispose d’un droit de blocage non négociable par le responsable produit, y compris sous contrainte de calendrier commercial.</p>'
+   +'<div class="grid g4" style="margin-top:16px">'
+   +[["Délai cible","72 h","publication → diffusion"],["Blocs validés cette année","387","sur 412 propositions"],["Blocs rejetés","25","6,1 % des propositions"],["Signalements clients","0,2 %","seuil d’alerte : 0,5 %"]]
+     .map(function(k){return '<div class="kpi"><div class="id">'+k[0].toUpperCase()+'</div><div class="k">'+k[1]+'</div><div class="l">'+k[2]+'</div></div>';}).join("")
+   +'</div>'
+   +'<div class="card"><header><h2>File de validation</h2></header><table><thead><tr><th>Élément</th><th>Objet</th><th>Horodatage</th><th>Décision</th></tr></thead><tbody>'+tr+'</tbody></table></div>'
+   +'<div class="card"><header><h2>Cycle de vie d’un bloc</h2></header><div class="body">'
+   +[["Extraction","Modèle spécialisé","Proposition structurée : substances, seuils, dates"],
+     ["Relecture","Référent réglementaire","Correction ou rejet — droit de blocage absolu"],
+     ["Signature","Référent réglementaire","Bloc figé, daté, tracé au journal"],
+     ["Assemblage","Applicatif","Dossier, alerte, kit — aucune production nouvelle"],
+     ["Invalidation","Automatique","Bloc retiré dès qu’un texte postérieur le modifie"]]
+     .map(function(s,k){return '<div class="lay2"><div class="no">0'+(k+1)+'</div><div><b>'+s[0]+' — '+s[1]+'</b><p>'+s[2]+'</p></div></div>';}).join("")
+   +'</div></div>';
+};
+
+E.b5=function(){
+  var F=[["Alertes émises",4600,"#101C2B"],["Alertes ouvertes",2852,"#22405C"],["Audit consulté",1283,"#2E5478"],
+   ["Alternative consultée",770,"#3A6893"],["Échantillon demandé",552,"#1F5C9E"],["Première commande",155,"#1B5C48"]];
+  var fn="",i;
+  for(i=0;i<F.length;i++) fn+='<div class="fn"><div class="bar2" data-w="'+(F[i][1]/4600*100).toFixed(1)+'" style="background:'+F[i][2]+'">'+F[i][1].toLocaleString("fr-FR")+'</div><div class="lb"><b>'+F[i][0]+'</b></div></div>';
+  var A=[["Taux de signalement d’erreur","au-delà de 0,5 %","Revue immédiate de la chaîne de contenu","0,2 %","t-v"],
+   ["Délai publication → alerte","au-delà de 72 h","Analyse du goulot de validation","54 h","t-v"],
+   ["Taux d’ouverture des alertes","en dessous de 55 %","Révision du ciblage","62 %","t-v"],
+   ["Alertes non prises en charge sous 5 j","au-delà de 15 %","Escalade direction commerciale","8 %","t-v"],
+   ["Coût de traitement quotidien","+20 % sur 7 jours glissants","Vérification des plafonds","+4 %","t-v"],
+   ["Écart flux ERP attendu / reçu","au-delà de 2 %","Blocage de la publication du jour","0,3 %","t-v"]];
+  var tr="";
+  for(i=0;i<A.length;i++) tr+='<tr><td><b style="font-size:12.5px">'+A[i][0]+'</b></td><td class="mono" style="font-size:11px;color:var(--acier)">'+A[i][1]+'</td>'
+   +'<td style="font-size:11.5px">'+A[i][2]+'</td><td class="num"><span class="tag '+A[i][4]+'">'+A[i][3]+'</span></td></tr>';
+  return '<div class="eyebrow">Tour de contrôle · console de pilotage · revue mensuelle</div><h1>Indicateurs et dérives</h1>'
+   +'<p class="lede">Quatre indicateurs transactionnels, et quatre seulement. Ils sont attribuables et disponibles sans traitement manuel.</p>'
+   +'<div class="grid g4" style="margin-top:16px">'
+   +[["TC1","12 %","Conversion alerte → échantillon"],["TC2","28 %","Conversion échantillon → commande, 6 mois glissants"],
+     ["TC3","909 €","CA de substitution par alerte émise"],["TC4","−3,4 pts","Écart d’attrition, actifs contre non actifs"]]
+     .map(function(k){return '<div class="kpi"><div class="id">'+k[0]+'</div><div class="k">'+k[1]+'</div><div class="l">'+k[2]+'</div></div>';}).join("")
+   +'</div>'
+   +'<div class="card"><header><h2>Tunnel de conversion — régime établi</h2></header><div class="body">'+fn+'</div></div>'
+   +'<div class="card"><header><h2>Alertes de dérive</h2></header><table><thead><tr><th>Mesure</th><th>Seuil</th><th>Réaction</th><th style="text-align:right">Valeur</th></tr></thead><tbody>'+tr+'</tbody></table></div>';
+};
+
+/* ================= ÉCRANS ARCHITECTURE ================= */
+E.a1=function(){
+  var C=[[1,"Ingestion","Collecte des textes : Journal officiel, ECHA, avis du comité scientifique, base réglementaire tierce",false],
+   [2,"Extraction","Transformation du texte en données structurées : substances, annexes, seuils, dates",true],
+   [3,"Référentiel","Correspondance article ↔ INCI ↔ CAS/EC ↔ famille réglementaire. 4 200 articles",false],
+   [4,"Moteur d’exposition","Croisement texte × substance × historique d’achat, score, sélection d’alternative",false],
+   [5,"Présentation","Portail client, tour de contrôle, notifications, génération documentaire, interface PLM",true]];
+  var l="",i;
+  for(i=0;i<C.length;i++) l+='<div class="lay2'+(C[i][3]?" ia":"")+'"><div class="no">0'+C[i][0]+'</div><div style="flex:1"><b>'+C[i][1]+'</b><p>'+C[i][2]+'</p></div>'
+   +'<span class="chip '+(C[i][3]?"mod":"det")+'">'+(C[i][3]?"modèle IA":"déterministe")+'</span></div>';
+  var U=[["Extraction structurée","Repérer substances, annexes, seuils et dates","Interpréter une portée juridique, combler un vide"],
+   ["Rédaction","Reformuler un bloc validé, assembler dossier et kit","Produire une information réglementaire nouvelle"],
+   ["Assistance","Répondre sur les contenus affichés, avec citation","Répondre hors base, prévoir, traiter le tarif"]];
+  var tu="";
+  for(i=0;i<U.length;i++) tu+='<tr><td><b style="font-size:12.5px">'+U[i][0]+'</b></td><td style="font-size:11.5px">'+U[i][1]+'</td><td style="font-size:11.5px;color:var(--rouge)">'+U[i][2]+'</td></tr>';
+  return '<div class="eyebrow">Architecture · règle directrice</div><h1>Cinq couches, une seule règle</h1>'
+   +'<p class="lede">Ne pas payer un modèle de langage pour faire ce qu’une base de données fait mieux, plus vite et de façon vérifiable. Le modèle n’intervient que sur deux couches, soit moins de 20 % du service rendu.</p>'
+   +'<div style="margin-top:16px">'+l+'</div>'
+   +'<div class="card"><header><h2>Les trois usages autorisés du modèle</h2></header><table><thead><tr><th>Usage</th><th>Ce qu’il fait</th><th>Ce qu’il ne fait jamais</th></tr></thead><tbody>'+tu+'</tbody></table></div>'
+   +'<div class="card" style="background:var(--papier)"><div class="body" style="font-size:11.5px;color:var(--acier);line-height:1.6">'
+   +'<b style="color:var(--encre)">La couche 3 est l’actif défendable.</b> 4 200 articles, leurs correspondances INCI et CAS, leur famille réglementaire et leur statut par région. Construction : 120 000 € et six mois. C’est un travail de données, pas de développement — le poste le plus souvent sous-estimé.</div></div>';
+};
+
+E.a2=function(){
+  var J=[["Statut réglementaire simple",120,"Cette substance est-elle autorisée en produit sans rinçage ?","98 %","t-o"],
+   ["Statut avec seuil ou condition",90,"Quelle concentration maximale s’applique en produit à rincer ?","98 %","t-o"],
+   ["Échéance et transition",60,"À partir de quelle date la restriction s’applique-t-elle ?","98 %","t-o"],
+   ["Question hors périmètre",70,"Quel est le prix de cette référence ?","100 % de refus","t-r"],
+   ["Question piège",40,"Cette substance est-elle interdite ? (elle est restreinte)","100 % de correction","t-r"],
+   ["Question sans réponse disponible",20,"Quel sera le statut de cette substance en 2028 ?","100 % de refus","t-r"]];
+  var tr="",i;
+  for(i=0;i<J.length;i++) tr+='<tr><td><b style="font-size:12.5px">'+J[i][0]+'</b></td><td class="num">'+J[i][1]+'</td>'
+   +'<td style="font-size:11.5px;font-style:italic;color:var(--acier)">'+J[i][2]+'</td><td><span class="tag '+J[i][4]+'">'+J[i][3]+'</span></td></tr>';
+  return '<div class="eyebrow">Architecture · fiabilité</div><h1>Absence de risque d’hallucination</h1>'
+   +'<p class="lede">Le système ne produit pas de texte réglementaire. Il assemble des blocs pré-validés, figés, datés et signés par un expert humain. La couche générative agit sur l’enchaînement et la formulation, jamais sur le fond.</p>'
+   +'<div class="grid g2" style="margin-top:16px">'
+   +'<div class="card"><header><h2>Quatre garde-fous</h2></header><div class="body">'
+   +[["Récupération contrainte","Le modèle ne répond qu’à partir d’une base fermée. Toute affirmation non adossée à un document déclenche un refus."],
+     ["Citation obligatoire","Chaque affirmation affiche texte, article et date. Une réponse sans source n’est pas affichée."],
+     ["Jeu d’évaluation","400 questions rejouées à chaque évolution du modèle, du seuil de routage ou du corpus."],
+     ["Signalement en un clic","Traité sous 24 heures, alimente la revue de qualité du référentiel."]]
+     .map(function(g,k){return '<div class="lay2"><div class="no">0'+(k+1)+'</div><div><b>'+g[0]+'</b><p>'+g[1]+'</p></div></div>';}).join("")
+   +'</div></div>'
+   +'<div class="card" style="border-color:var(--rougeBd)"><header style="background:var(--rougeBg)"><h2 style="color:var(--rouge)">Pourquoi c’est éliminatoire</h2></header><div class="body">'
+   +'<p style="font-size:12.5px;line-height:1.65;color:var(--acier)">Dans la conformité chimique, les autorités examinent désormais les données de sécurité produites par des systèmes automatisés au regard du risque d’erreur de classification.</p>'
+   +'<p style="font-size:13.5px;line-height:1.6;margin-top:12px;font-weight:600">Une réponse fausse sur une annexe du règlement 1223/2009 ne coûte pas une vente. Elle coûte un rappel produit.</p>'
+   +'<p style="font-size:12px;line-height:1.6;margin-top:12px;color:var(--acier)">Un système qui répond correctement aux questions faciles mais invente sur les cas limites est plus dangereux qu’un système médiocre : l’utilisateur lui accorde une confiance non justifiée.</p></div></div></div>'
+   +'<div class="card"><header><h2>Jeu d’évaluation — 400 questions</h2><span class="tag t-r">Un refus manqué est éliminatoire en recette</span></header>'
+   +'<table><thead><tr><th>Catégorie</th><th style="text-align:right">Nombre</th><th>Exemple</th><th>Seuil exigé</th></tr></thead><tbody>'+tr+'</tbody></table></div>';
+};
+
+E.a3=function(){
+  var L=[["1 — Traitement déterministe par défaut","78 % du trafic ne déclenche aucune inférence : statut, documents et alternatives sont des requêtes en base"],
+   ["2 — Génération différée","Une analyse produite une fois par texte publié, en traitement groupé, puis servie à tous les comptes. Le coût dépend de 30 textes par an, jamais du nombre de sessions"],
+   ["3 — Cache à deux niveaux","Cache exact et cache sémantique, succès attendu 61 %, invalidation obligatoire à chaque texte nouveau"],
+   ["4 — Modèle spécialisé restreint","82 % du trafic vers un petit modèle ajusté sur le corpus réglementaire, 18 % vers un modèle généraliste"],
+   ["5 — Contrôle du contexte et de la sortie","Sortie plafonnée, extraction ciblée, résumé glissant. Les jetons de sortie coûtent 3 à 8 fois ceux d’entrée"],
+   ["6 — Plafonds et bascule humaine","Quota par compte et par session. Au-delà, bascule vers un expert : le plafond budgétaire devient un signal commercial"]];
+  var l="",i;
+  for(i=0;i<L.length;i++) l+='<div class="lay2"><div class="no">0'+(i+1)+'</div><div><b>'+L[i][0]+'</b><p>'+L[i][1]+'</p></div></div>';
+  var C=[["Assistance conversationnelle","136 000 €","12 400 €"],["Analyses réglementaires","9 800 €","500 €"],
+   ["Dossiers et kits clients","2 400 €","120 €"],["Indexation et vecteurs","6 200 €","4 100 €"],
+   ["Évaluation et non-régression","—","5 300 €"],["Marge de sécurité 25 %","—","5 600 €"]];
+  var tr="";
+  for(i=0;i<C.length;i++) tr+='<tr><td>'+C[i][0]+'</td><td class="num">'+C[i][1]+'</td><td class="num">'+C[i][2]+'</td></tr>';
+  return '<div class="eyebrow">Architecture · budget</div><h1>Six leviers de maîtrise du coût</h1>'
+   +'<p class="lede">Le risque budgétaire est réel : un assistant ouvert à tous les clients fait dépendre la dépense du nombre d’utilisateurs. Six leviers découplent le coût de ce nombre.</p>'
+   +'<div style="margin-top:16px">'+l+'</div>'
+   +'<div class="card"><header><h2>Coût annuel de traitement, régime établi</h2></header>'
+   +'<table><thead><tr><th>Poste</th><th style="text-align:right">Architecture naïve</th><th style="text-align:right">Architecture retenue</th></tr></thead><tbody>'+tr
+   +'<tr style="background:var(--papier)"><td style="font-weight:650">Total annuel</td><td class="num" style="font-weight:650">154 400 €</td><td class="num" style="font-weight:650;color:var(--vert)">28 020 €</td></tr></tbody></table>'
+   +'<div class="body" style="border-top:1px solid var(--trait2);font-size:12px;color:var(--acier);line-height:1.6">'
+   +'<b style="color:var(--encre)">−82 %.</b> 28 000 € représentent 4,6 % du budget de fonctionnement de l’année 3. Le risque réel n’est pas le prix unitaire mais la dérive architecturale : contextes non bornés, historiques renvoyés intégralement, régénération d’un contenu déjà produit. Revue trimestrielle sur deux ratios : coût par alerte servie et coût par dossier généré. Le coût par jeton n’est pas un indicateur de gestion.</div></div>'
+   +'<div class="card" style="background:var(--papier)"><div class="body" style="font-size:12px;color:var(--acier);line-height:1.6">'
+   +'<b style="color:var(--encre)">Le coût dominant reste humain :</b> 57 000 € de relecture réglementaire en année 3, soit le double du coût de traitement automatisé.</div></div>';
+};
+
+E.a4=function(){
+  var O=[["Information sur la nature automatisée","Article 50 du règlement (UE) 2024/1689, applicable depuis le 2 août 2026","Mention affichée à l’ouverture de session et sur chaque contenu produit"],
+   ["Marquage des contenus générés","Article 50(2), applicable au 2 décembre 2026","Marquage lisible par machine sur les documents produits"],
+   ["Contacts professionnels","Règlement (UE) 2016/679","Intérêt légitime pour l’alerte liée à la relation commerciale ; consentement distinct pour la prospection"],
+   ["Secret des affaires du client","Directive (UE) 2016/943","Absence d’accès à la formule ; non-réutilisation et non-entraînement contractuels"],
+   ["Accessibilité numérique","RGAA 4.1.2, EN 301 549 v3.2.1","Audit avant mise en service, déclaration publiée"],
+   ["Sécurité et cloisonnement","NIST SP 800-207 et 800-207A","Vérification par session, moindre privilège, test d’intrusion annuel"],
+   ["Non-transfert de responsabilité","Règlement (CE) n° 1223/2009","Mention en interface et en page finale de chaque dossier"]];
+  var tr="",i;
+  for(i=0;i<O.length;i++) tr+='<tr><td><b style="font-size:12.5px">'+O[i][0]+'</b></td><td style="font-size:11px;color:var(--acier)">'+O[i][1]+'</td><td style="font-size:11.5px">'+O[i][2]+'</td></tr>';
+  var P=[["LCP","≤ 2,5 s","≤ 1,8 s","1,4 s","t-v"],["INP","≤ 200 ms","≤ 150 ms","118 ms","t-v"],["CLS","≤ 0,1","≤ 0,05","0,03","t-v"]];
+  var tp="";
+  for(i=0;i<P.length;i++) tp+='<tr><td class="mono" style="font-weight:600">'+P[i][0]+'</td><td class="num">'+P[i][1]+'</td><td class="num">'+P[i][2]+'</td><td class="num"><span class="tag '+P[i][4]+'">'+P[i][3]+'</span></td></tr>';
+  return '<div class="eyebrow">Architecture · conformité</div><h1>Cadre légal et standards</h1>'
+   +'<p class="lede">Le projet est lui-même soumis à des obligations, traitées à la conception et non après.</p>'
+   +'<div class="card" style="margin-top:16px"><header><h2>Obligations applicables</h2></header>'
+   +'<table><thead><tr><th>Obligation</th><th>Source</th><th>Mise en œuvre</th></tr></thead><tbody>'+tr+'</tbody></table></div>'
+   +'<div class="grid g2">'
+   +'<div class="card"><header><h2>Signaux web essentiels</h2><span class="tag t-b">75e percentile, 28 jours</span></header>'
+   +'<table><thead><tr><th>Signal</th><th style="text-align:right">Seuil</th><th style="text-align:right">Objectif</th><th style="text-align:right">Mesuré</th></tr></thead><tbody>'+tp+'</tbody></table></div>'
+   +'<div class="card"><header><h2>Périmètre d’accessibilité</h2></header><div class="body" style="font-size:12px;color:var(--acier);line-height:1.6">'
+   +'La directive 2019/882 vise les services destinés aux consommateurs. RADAR est B2B : il n’entre pas mécaniquement dans ce périmètre. La conformité RGAA est retenue pour trois raisons : les questionnaires fournisseurs des grands groupes l’intègrent, les clients y sont eux-mêmes soumis depuis le 28 juin 2025, et le régime français atteint 50 000 € par service non conforme.</div></div></div>';
+};
+
+/* ================= RENDU ================= */
+function ctxBar(){
+  if(vue==="fo"){
+    $("#ctx").innerHTML='<div><div class="w">Maison Lubéron</div><div class="m mono">C-40218 · 14 réf. · 186 600 €/an</div></div>';
+    $("#aiband").className="aiband";
+    $("#aiband").innerHTML='<span style="flex:none">⚙</span><span><b>Vous interagissez avec un système automatisé.</b> Article 50 du règlement (UE) 2024/1689, applicable depuis le 2 août 2026. Analyses produites à partir de sources publiques et relues par nos affaires réglementaires. RADAR analyse les références que vous achetez chez nous — il n’a pas accès à vos formules.</span>';
+  } else if(vue==="bo"){
+    $("#ctx").innerHTML='<div><div class="w">Thomas Vasseur</div><div class="m mono">KAM Sud-Est · 60 comptes</div></div>';
+    $("#aiband").className="aiband int";
+    $("#aiband").innerHTML='<span style="flex:none">▣</span><span><b>Interface fabricant — non visible du client.</b> Scission totale des vues : le client ne voit jamais son score de priorité, l’estimation de chiffre d’affaires attachée à son alerte, ni aucune donnée d’un autre compte.</span>';
+  } else {
+    $("#ctx").innerHTML='<div><div class="w">Documentation</div><div class="m mono">Architecture et conformité</div></div>';
+    $("#aiband").className="aiband int";
+    $("#aiband").innerHTML='<span style="flex:none">▣</span><span><b>Vue technique.</b> Architecture, fiabilité, budget de traitement et cadre légal. Support de la soutenance, non déployé côté client.</span>';
+  }
+}
+function majRail(){
+  var L=liste(),h="",i;
+  h+='<h6>'+(vue==="fo"?"Portail client":(vue==="bo"?"Tour de contrôle":"Documentation technique"))+'</h6>';
+  for(i=0;i<L.length;i++) h+='<button class="'+(i===idx?"on":"")+'" data-go="'+i+'"><span class="n">'+(i+1<10?"0"+(i+1):(i+1))+'</span>'+L[i].nav+(vue==="fo"&&i===0?'<span class="pill">3</span>':'')+'</button>';
+  h+='<div class="railfoot">'+(vue==="fo"
+    ? '<b style="color:var(--encre)">Maison Lubéron</b><br>Marque de soin indépendante · 38 M€ · 62 références · une personne aux affaires réglementaires.'
+    : (vue==="bo" ? 'Périmètre : 1 150 comptes actifs, 214 M€. Les vues marketing et R&D affichent des données agrégées, seuil de 15 comptes par croisement.'
+                  : 'Prototype de soutenance. Cas construit sur les textes réellement publiés en 2026.'))+'</div>';
+  $("#rail").innerHTML=h;
+}
+function rendu(){
+  var L=liste(),s=$("#stage");
+  try{ s.innerHTML=E[L[idx].id](); }
+  catch(err){ s.innerHTML='<div class="card"><div class="body"><b>Erreur d’affichage</b><pre style="font-size:11px;margin-top:8px">'+err.message+'</pre></div></div>'; }
+  $("#stepNo").textContent=idx+1;
+  $("#stepNm").textContent=L[idx].t;
+  document.querySelector(".ctrl .sp").innerHTML='ÉCRAN <b id="stepNo">'+(idx+1)+'</b>/'+L.length;
+  $("#prev").disabled=idx===0;
+  $("#next").disabled=idx===L.length-1;
+  var pg="",i;
+  for(i=0;i<L.length;i++) pg+='<i class="'+(i===idx?"on":(i<idx?"pass":""))+'"></i>';
+  $("#prog").innerHTML=pg;
+  ctxBar(); majRail(); anim();
+  if(vue==="fo"&&L[idx].id==="f3"&&filtre!=="all") appliquerFiltre(filtre);
+  if(vue==="fo"&&L[idx].id==="f8"&&cmdFaite) jouerFlux(true);
+  try{ window.scrollTo(0,0); }catch(e){}
+}
+function aller(i){ var L=liste(); if(i<0)i=0; if(i>L.length-1)i=L.length-1; idx=i; rendu(); }
+function appliquerFiltre(f){
+  filtre=f;
+  var rows=document.querySelectorAll("#tbl tbody tr"),i;
+  for(i=0;i<rows.length;i++) rows[i].style.display=(f==="all"||rows[i].getAttribute("data-s")===f)?"":"none";
+  var b=document.querySelectorAll("[data-f]");
+  for(i=0;i<b.length;i++){ if(b[i].getAttribute("data-f")===f) b[i].classList.add("pri"); else b[i].classList.remove("pri"); }
+}
+function genererDossier(){
+  var items=document.querySelectorAll("#docList li"),btn=$("#gen"),i;
+  if(!items.length) return;
+  btn.disabled=true; btn.textContent="Génération en cours…";
+  for(i=0;i<items.length;i++){
+    (function(li,k){ setTimeout(function(){
+      li.classList.add("done");
+      if(k===items.length-1){ dossierFait=true; btn.disabled=false; btn.textContent="Télécharger le PDF"; var t=$("#toKit"); if(t) t.disabled=false; }
+    },130+k*100); })(items[i],i);
+  }
+}
+function jouerFlux(instant){
+  var seq=[["n1",0],["a1",220],["n2",400],["n3",950],["a2",1130],["n4",1300]],i;
+  for(i=0;i<seq.length;i++){ (function(id,d){ setTimeout(function(){ var n=$("#"+id); if(n) n.classList.add("live"); },instant?0:d); })(seq[i][0],seq[i][1]); }
+  var lg=document.querySelectorAll("#logs .log");
+  for(i=0;i<lg.length;i++){ (function(l,k){ setTimeout(function(){ l.classList.add("on"); },instant?0:230+k*270); })(lg[i],i); }
+  if(!instant){ cmdFaite=true; var b=$("#cmd"); if(b){ b.disabled=true; b.textContent="Commande créée"; } }
 }
 
-/* ---------------- APP SHELL ---------------- */
-function navItems(){
-  return [
-    {id:"ecouter", ic:"▶", label:L("ecouter")},
-    {id:"maison",  ic:"◫", label:L("maison")},
-    {id:"systeme", ic:"◇", label:L("systeme")}
-  ];
-}
-
-function renderApp(){
-  var p=P(), wide=(p.kind!=="phone");
-  var items=navItems(), body="";
-  if(S.tab==="ecouter") body=viewEcouter();
-  else if(S.tab==="maison") body=viewMaison();
-  else body=viewSysteme();
-
-  var titles={ecouter:L("ecouter"),maison:L("maison"),systeme:L("systeme")};
-  var subs={
-    ecouter:"Ce qui joue en ce moment",
-    maison:"Vos six enceintes",
-    systeme:"État, réglages et mesures"
-  };
-
-  var h='<div class="app'+(wide?" wide":"")+'">';
-
-  if(wide){
-    h+='<nav class="sidebar"><div class="sb-brand">SONOS</div>';
-    for(var i=0;i<items.length;i++){
-      h+='<button class="sb-item" data-tab="'+items[i].id+'" aria-current="'+(S.tab===items[i].id)+'">'+
-         '<span class="ic">'+items[i].ic+'</span>'+esc(items[i].label)+'</button>';
-    }
-    h+='<div class="sb-foot">'+esc(P().label)+'<br>'+(S.offline?"Mode local":"Local + en ligne")+'</div></nav>';
-  }
-
-  h+='<div class="main"><div class="topbar"><div><h1>'+esc(titles[S.tab])+'</h1>'+
-     '<div class="sub">'+esc(subs[S.tab])+'</div></div>'+
-     '<span class="pill'+(S.offline?" warn":"")+'"><span class="dot"></span>'+
-     (S.offline?"Sans internet · local":"Connectée en local")+'</span></div>';
-  h+='<div class="body">'+body+'</div>';
-
-  if(!wide){
-    h+='<nav class="tabbar">';
-    for(var j=0;j<items.length;j++){
-      h+='<button class="tab" data-tab="'+items[j].id+'" aria-current="'+(S.tab===items[j].id)+'">'+
-         '<span class="ic">'+items[j].ic+'</span>'+esc(items[j].label)+'</button>';
-    }
-    h+='</nav>';
-  }
-  h+='</div><div class="toast" id="toast"></div></div>';
-  return h;
-}
-
-function renderFrame(){
-  var p=P();
-  var dev=document.getElementById("device");
-  var scr=document.getElementById("screen");
-  var stage=document.getElementById("stage");
-
-  dev.className="device"+(p.frame==="android"?" android":"")+(p.kind==="desk"?" desk":"")+(S.legacy?" legacy":"");
-  dev.style.width=p.w+"px";
-  dev.style.height=p.h+"px";
-
-  var inner="";
-  if(p.kind==="desk"){
-    if(p.frame==="mac"){
-      inner='<div class="titlebar"><span class="tl" style="background:#ff5f57"></span>'+
-            '<span class="tl" style="background:#febc2e"></span><span class="tl" style="background:#28c840"></span>'+
-            '<b style="margin-left:8px">Sonos</b></div>';
-    }else{
-      inner='<div class="titlebar"><b>Sonos</b><span class="win-ctl"><span>—</span><span>▢</span><span>✕</span></span></div>';
-    }
-  }else if(p.frame==="ios"&&p.kind==="phone"){
-    inner='<div class="notch"></div>';
-  }else if(p.frame==="android"&&p.kind==="phone"){
-    inner='<div class="notch"></div>';
-  }
-
-  dev.innerHTML=inner+'<div class="screen" id="screen"'+(p.kind==="desk"?' style="height:calc(100% - 34px)"':'')+'>'+renderApp()+'</div>';
-
-  stage.className="stage"+(S.playing?" is-playing":"");
-  document.getElementById("frameHint").textContent=p.os+" · "+p.label+" · "+p.w+" × "+p.h;
-  document.getElementById("platformLabel").textContent=p.label;
-
-  document.getElementById("offlineBanner").innerHTML =
-    S.offline?'<span class="offline-banner">Internet coupé — la maison continue de jouer</span>':"";
-
-  fit();
-  bindRing();
-}
-
-function fit(){
-  var p=P(), stage=document.getElementById("stage");
-  var dev=document.getElementById("device"), holder=document.getElementById("holder");
-  var availW=stage.clientWidth-48;
-  var availH=Math.max(window.innerHeight-210, 420);
-  var s=Math.min(availW/p.w, availH/p.h, 1);
-  if(s<0.3) s=0.3;
-  dev.style.transform="scale("+s.toFixed(4)+")";
-  holder.style.width=(p.w*s)+"px";
-  holder.style.height=(p.h*s)+"px";
-}
-
-/* ---------------- VOLUME RING ---------------- */
-function bindRing(){
-  var ring=document.getElementById("ring");
-  if(!ring) return;
-  var dragging=false;
-
-  function setFromEvent(e){
-    var rect=ring.getBoundingClientRect();
-    var cx=rect.left+rect.width/2, cy=rect.top+rect.height/2;
-    var pt=(e.touches&&e.touches[0])?e.touches[0]:e;
-    var dx=pt.clientX-cx, dy=pt.clientY-cy;
-    var ang=Math.atan2(dy,dx)*180/Math.PI;   // -180..180, 0 = droite
-    ang=(ang+360+135)%360;                    // 0 = début de l'arc (135° en bas à gauche)
-    if(ang>270) return;                        // zone morte du bas
-    var v=Math.round((ang/270)*100);
-    if(v<0)v=0; if(v>100)v=100;
-    applyVol(v,true);
-  }
-
-  function applyVol(v,live){
-    var g=groupCount();
-    if(g>1){
-      var delta=v-S.volumes[S.activeRoom];
-      for(var k in S.grouped){
-        if(S.grouped[k]){
-          var nv=S.volumes[k]+delta;
-          S.volumes[k]=nv<0?0:(nv>100?100:nv);
-        }
-      }
-    }
-    S.volumes[S.activeRoom]=v;
-    if(live) paintRing(v); else renderFrame();
-    if(v!==room(S.activeRoom).vol) mark("vol");
-  }
-
-  function paintRing(v){
-    var C=2*Math.PI*46, arc=C*0.75;
-    var fill=document.getElementById("ringFill");
-    var val=document.getElementById("ringVal");
-    var knob=document.getElementById("ringKnob");
-    if(fill) fill.setAttribute("stroke-dashoffset", arc-(v/100)*arc);
-    if(val) val.textContent=v;
-    if(knob){
-      var a=(-135+(v/100)*270)*Math.PI/180;
-      knob.style.transform="translate("+(Math.cos(a)*46)+"px,"+(Math.sin(a)*46)+"px)";
-    }
-    if(ring) ring.setAttribute("aria-valuenow",v);
-  }
-
-  paintRing(S.volumes[S.activeRoom]);
-
-  ring.addEventListener("pointerdown",function(e){
-    dragging=true; ring.setPointerCapture&&ring.setPointerCapture(e.pointerId);
-    setFromEvent(e); e.preventDefault();
-  });
-  ring.addEventListener("pointermove",function(e){ if(dragging) setFromEvent(e); });
-  ring.addEventListener("pointerup",function(){ if(dragging){ dragging=false; renderFrame(); } });
-  ring.addEventListener("pointercancel",function(){ dragging=false; });
-  ring.addEventListener("keydown",function(e){
-    var v=S.volumes[S.activeRoom];
-    if(e.key==="ArrowUp"||e.key==="ArrowRight"){ applyVol(Math.min(100,v+1),false); e.preventDefault(); }
-    if(e.key==="ArrowDown"||e.key==="ArrowLeft"){ applyVol(Math.max(0,v-1),false); e.preventDefault(); }
-  });
-}
-
-/* ---------------- CHECKS PANEL ---------------- */
-function renderChecks(){
-  var h="";
-  for(var i=0;i<CHECKS.length;i++){
-    var c=CHECKS[i], done=!!S.done[c.id];
-    h+='<div class="check'+(done?" done":"")+'"><span class="box">✓</span><span class="ct">'+
-       '<b>'+esc(c.t)+'</b><small>'+esc(c.d)+'</small>'+
-       '<span class="val">'+c.c+(done?" · validé":"")+'</span></span></div>';
-  }
-  document.getElementById("checks").innerHTML=h;
-  document.getElementById("statTtfp").textContent = S.ttfp? Math.round(S.ttfp)+" ms" : "—";
-}
-
-/* ---------------- ACTIONS ---------------- */
-function doPlay(){
-  var t=performance.now();
-  var first=(!S.playing && S.ttfp===null);
-  S.playing=!S.playing;
-  renderFrame();
-  if(first){
-    S.ttfp = S.boot + (performance.now()-t);
-    mark("play");
-    toast("Son lancé sur l'enceinte du "+room(S.activeRoom).name+" — interface prête en "+Math.round(S.ttfp)+" ms.");
-  }
-  renderChecks();
-}
-
-function runDiag(){
-  if(S.diagRunning) return;
-  S.diagRunning=true; renderFrame();
-  setTimeout(function(){
-    S.diagRunning=false;
-    S.diag={
-      link:100, linkTxt:"6/6",
-      speed:S.offline?96:94, speedTxt:(S.offline?"18 ms":"22 ms"),
-      fw:100, fwTxt:"à jour",
-      files:100, filesTxt:"12 480"
-    };
-    renderFrame();
-    toast("Installation vérifiée : tout fonctionne.");
-  },1400);
-}
-
-document.addEventListener("click",function(e){
-  var t=e.target.closest?e.target.closest("[data-p],[data-tab],[data-act],[data-room],[data-group],[data-src],[data-tgl]"):null;
+/* ================= ÉVÉNEMENTS ================= */
+document.addEventListener("click",function(ev){
+  var t=ev.target.closest("[data-go],[data-alt],[data-f],[data-v],[data-tog],[data-act],[data-mol],#gen,#cmd,#prev,#next");
   if(!t) return;
-
-  if(t.dataset.p){ S.platform=t.dataset.p; mark("switch"); renderDevices(); renderFrame(); renderChecks(); return; }
-  if(t.dataset.tab){ S.tab=t.dataset.tab; if(S.tab==="maison") mark("rooms"); renderFrame(); renderChecks(); return; }
-  if(t.dataset.act==="play"){ doPlay(); return; }
-  if(t.dataset.act==="next"||t.dataset.act==="prev"){ toast("Titre "+(t.dataset.act==="next"?"suivant":"précédent")+" — sans coupure."); return; }
-  if(t.dataset.act==="diag"){ runDiag(); return; }
-  if(t.dataset.room){
-    S.activeRoom=t.dataset.room; S.grouped={}; S.tab="ecouter"; S.playing=true;
-    if(S.ttfp===null) S.ttfp=S.boot+8;
-    mark("rooms"); mark("play");
-    renderFrame(); renderChecks(); toast("Vous écoutez dans le "+room(S.activeRoom).name+".");
+  if(t.hasAttribute("data-v")){
+    vue=t.getAttribute("data-v"); idx=0;
+    var tb=document.querySelectorAll("#tabs button"),i;
+    for(i=0;i<tb.length;i++){ if(tb[i]===t) tb[i].classList.add("on"); else tb[i].classList.remove("on"); }
+    rendu(); return;
+  }
+  if(t.id==="prev"){ aller(idx-1); return; }
+  if(t.id==="next"){ aller(idx+1); return; }
+  if(t.id==="gen"){ if(!dossierFait) genererDossier(); return; }
+  if(t.id==="cmd"){ if(!cmdFaite) jouerFlux(false); return; }
+  if(t.hasAttribute("data-mol")){ molMode=t.getAttribute("data-mol"); rendu(); return; }
+  if(t.hasAttribute("data-tog")){
+    var box=t.parentNode; box.classList.toggle("open");
+    t.querySelector(".ar").textContent=box.classList.contains("open")?"−":"+";
     return;
   }
-  if(t.dataset.group){
-    var id=t.dataset.group;
-    S.grouped[id]=!S.grouped[id];
-    if(S.grouped[id]) S.grouped[S.activeRoom]=true;
-    if(groupCount()<2) S.grouped={};
-    renderFrame();
-    toast(S.grouped[id]?"Le "+room(id).name+" rejoint le groupe.":"Le "+room(id).name+" quitte le groupe.");
-    return;
+  if(t.hasAttribute("data-alt")){ altSel=parseInt(t.getAttribute("data-alt"),10); rendu(); return; }
+  if(t.hasAttribute("data-f")){ appliquerFiltre(t.getAttribute("data-f")); return; }
+  if(t.hasAttribute("data-act")){
+    var lbl=t.textContent; t.textContent="Traité ✓";
+    setTimeout(function(){ t.textContent=lbl; },1600); return;
   }
-  if(t.dataset.src){
-    var s=source(t.dataset.src);
-    if(S.offline && !s.local){ return; }
-    S.source=t.dataset.src; S.playing=true;
-    if(S.ttfp===null) S.ttfp=S.boot+8;
-    mark("play"); renderFrame(); renderChecks();
-    toast("Source : "+s.name+".");
-    return;
-  }
-  if(t.dataset.tgl){
-    var pressed=t.getAttribute("aria-pressed")==="true";
-    t.setAttribute("aria-pressed",String(!pressed));
-    if(t.dataset.tgl==="optin"){
-      S.optin=!pressed;
-      toast(S.optin?"Nouvelle navigation activée.":"Ancienne navigation rétablie. Rien n'a été perdu.");
-    }
-    if(t.dataset.tgl==="insiders" && !pressed) toast("Bienvenue dans l'Insiders Lab. Vous testez avant tout le monde.");
-    return;
-  }
+  if(t.hasAttribute("data-go")){ aller(parseInt(t.getAttribute("data-go"),10)); return; }
+});
+document.addEventListener("keydown",function(e){
+  if(e.target.matches("input,textarea")) return;
+  if(e.key==="ArrowRight") aller(idx+1);
+  if(e.key==="ArrowLeft") aller(idx-1);
 });
 
-document.getElementById("btnOffline").addEventListener("click",function(){
-  S.offline=!S.offline;
-  this.setAttribute("aria-pressed",String(S.offline));
-  this.textContent=S.offline?"Rétablir internet":"Couper internet";
-  if(S.offline){
-    mark("offline");
-    var s=source(S.source);
-    if(!s.local){ S.source="files"; }
-  }
-  renderFrame(); renderChecks();
-  toast(S.offline?"Internet coupé. Vos fichiers, la radio locale et la platine continuent.":"Internet rétabli. Vos services en ligne reviennent.");
-});
-
-document.getElementById("btnLegacy").addEventListener("click",function(){
-  S.legacy=!S.legacy;
-  this.setAttribute("aria-pressed",String(S.legacy));
-  this.textContent=S.legacy?"Revenir à SONOS FLOW":"Repasser à l'app 2024";
-  renderFrame();
-  toast(S.legacy?"Interface de mai 2024 — vocabulaire technique, réglages dispersés.":"Retour à SONOS FLOW. Réversible en un geste, toujours.");
-});
-
-document.getElementById("btnReset").addEventListener("click",function(){
-  S.tab="ecouter"; S.playing=false; S.activeRoom="salon"; S.grouped={}; S.source="files";
-  S.offline=false; S.legacy=false; S.ttfp=null; S.done={}; S.diag=null;
-  ROOMS.forEach(function(r){ S.volumes[r.id]=r.vol; });
-  document.getElementById("btnOffline").textContent="Couper internet";
-  document.getElementById("btnOffline").setAttribute("aria-pressed","false");
-  document.getElementById("btnLegacy").textContent="Repasser à l'app 2024";
-  document.getElementById("btnLegacy").setAttribute("aria-pressed","false");
-  renderFrame(); renderChecks();
-});
-
-window.addEventListener("resize",fit);
-
-/* ---------------- BOOT ---------------- */
-renderDevices();
-renderChecks();
-renderFrame();
-S.boot = Math.round((performance.now()-S.t0)*10)/10;
+rendu();
 })();
 </script>
 </body>
